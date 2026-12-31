@@ -3,13 +3,10 @@ package com.armsx2.ui.common
 import android.content.res.Configuration
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +20,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -40,13 +36,16 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -54,27 +53,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.PlatformTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.armsx2.R
-import com.armsx2.ui.theme.ArmsBlue
-import com.armsx2.ui.theme.ArmsCyan
 import com.armsx2.ui.settings.controllerFocusable
 
 @Composable
@@ -253,7 +244,7 @@ fun GlassPanel(
 
 @Composable
 fun RoundAction(
-    glyph: String,
+    icon: ImageVector,
     description: String,
     onClick: () -> Unit,
     selected: Boolean = false,
@@ -261,7 +252,7 @@ fun RoundAction(
     buttonSize: Dp = 42.dp,
     buttonShape: Shape = CircleShape,
     subtleFrame: Boolean = false,
-    glyphColor: Color? = null,
+    iconTint: Color? = null,
     /** Register this action with the controller-nav registry under this id so a pad can reach it.
      *  Opt-in (null = today's touch-only behaviour): these live in top bars, and registering every
      *  one of them app-wide would reshuffle the nav order of screens that are already tuned. */
@@ -304,29 +295,12 @@ fun RoundAction(
         border = actionBorder,
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(
-                // Empirical nudge. Font metrics alone don't land these glyphs on the optical
-                // centre: arrows and symbols like ← ↺ ⌕ carry no descender, so their ink sits
-                // above the baseline-derived box centre and they read low once the box itself is
-                // centred. Removing the font padding (below) fixes the box; this fixes the ink.
-                // Tuned against the back arrow, which is the most-looked-at of the set.
-                modifier = Modifier.offset(y = (-1.5).dp),
-                text = glyph,
-                color = glyphColor
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = iconTint
                     ?: if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                fontSize = when {
-                    glyph.length >= 3 -> 13.sp
-                    glyph.length == 2 -> 18.sp
-                    else -> 22.sp
-                },
-                fontWeight = FontWeight.Bold,
-                // The Box centres the text's LAYOUT BOX, but Android pads that box with the
-                // font's full ascent/descent by default, so a glyph with no descender (←, ↑, ⌕)
-                // doesn't land where the eye expects. Dropping the font padding is the part of
-                // this that is unambiguously right. A first attempt also added
-                // LineHeightStyle(Center + Trim.Both) on top, which overshot and pushed the
-                // arrow BELOW centre — trimming the leading and re-centring double-corrects.
-                style = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false)),
+                modifier = Modifier.size(22.dp),
             )
         }
     }
@@ -344,25 +318,33 @@ fun SectionTitle(title: String, detail: String? = null, modifier: Modifier = Mod
 }
 
 @Composable
-fun StatusChip(text: String, color: Color = MaterialTheme.colorScheme.primary) {
+fun StatusChip(text: String, color: Color = MaterialTheme.colorScheme.primary, icon: ImageVector? = null) {
     Surface(
         shape = RoundedCornerShape(50),
         color = color.copy(alpha = 0.14f),
         border = BorderStroke(1.dp, color.copy(alpha = 0.35f)),
     ) {
-        Text(
-            text = text,
-            color = color,
-            style = MaterialTheme.typography.labelSmall,
+        Row(
             modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
-        )
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (icon != null) {
+                Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(4.dp))
+            }
+            Text(
+                text = text,
+                color = color,
+                style = MaterialTheme.typography.labelSmall,
+            )
+        }
     }
 }
 
 /** Tappable search bar — deliberately NOT an editable TextField, so it never summons the Android
  *  system IME. Tapping it (or the controller's A on the Search zone) opens the app's own D-pad +
  *  touch keyboard (LibraryKeyboard), which owns and edits the query. Shows the current query, or
- *  the placeholder when empty; mirrors the old field's look (rounded, leading ⌕, selected border). */
+ *  the placeholder when empty; mirrors the old field's look (rounded, leading search icon, selected border). */
 @Composable
 fun SearchField(
     value: String,
@@ -370,7 +352,7 @@ fun SearchField(
     modifier: Modifier = Modifier,
     placeholder: String = "",
     selected: Boolean = false,
-    // Shown as a ✕ while there is a search, to end it in one tap.
+    // Shown as a close icon while there is a search, to end it in one tap.
     onClear: (() -> Unit)? = null,
 ) {
     Surface(
@@ -384,7 +366,7 @@ fun SearchField(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("⌕", fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(21.dp))
             Spacer(Modifier.width(12.dp))
             Text(
                 text = value.ifEmpty { placeholder },
@@ -405,7 +387,7 @@ fun SearchField(
                         .semantics { contentDescription = clearLabel },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text("✕", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(Icons.Filled.Close, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(17.dp))
                 }
             }
         }

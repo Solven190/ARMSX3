@@ -48,6 +48,9 @@ import com.armsx2.ui.common.GlassPanel
 import com.armsx2.ui.common.RoundAction
 import com.armsx2.ui.settings.SettingsControllerNav
 import com.armsx2.ui.settings.controllerFocusable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Refresh
 
 /**
  * Release notes, newest first.
@@ -65,11 +68,11 @@ fun NewsScreen(onBack: () -> Unit, viewModel: NewsViewModel = viewModel()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             ArmsTopBar(
                 title = str("news.title"),
-                leading = { RoundAction("←", str("action.back"), onBack, controllerId = "news.back") },
+                leading = { RoundAction(Icons.AutoMirrored.Filled.ArrowBack, str("action.back"), onBack, controllerId = "news.back") },
                 actions = {
-                    // Named, not a trailing lambda: RoundAction's last parameter is glyphColor, so
+                    // Named, not a trailing lambda: RoundAction's last parameter is iconTint, so
                     // a trailing lambda binds there rather than to onClick.
-                    RoundAction("⟳", str("news.refresh"), onClick = { viewModel.load(force = true) }, controllerId = "news.refresh")
+                    RoundAction(Icons.Filled.Refresh, str("news.refresh"), onClick = { viewModel.load(force = true) }, controllerId = "news.refresh")
                 },
             )
 

@@ -19,9 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.armsx2.i18n.I18n
 import com.armsx2.i18n.str
@@ -31,6 +29,10 @@ import com.armsx2.ui.common.RoundAction
 import com.armsx2.ui.settings.ControllerAutoScroll
 import com.armsx2.ui.settings.LocalSettingsScrollState
 import com.armsx2.ui.settings.controllerFocusable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.foundation.layout.size
 
 @Composable
 fun LanguageScreen(
@@ -52,7 +54,7 @@ fun LanguageScreen(
                 ArmsTopBar(
                     title = str("app.language"),
                     subtitle = str("app.language.desc"),
-                    leading = { RoundAction("←", str("action.back"), onBack) },
+                    leading = { RoundAction(Icons.AutoMirrored.Filled.ArrowBack, str("action.back"), onBack) },
                 )
                 I18n.languages.forEach { language ->
                     val selected = language.code == I18n.selected
@@ -92,12 +94,14 @@ fun LanguageScreen(
                                 }
                             }
                             Spacer(Modifier.width(12.dp))
-                            Text(
-                                if (selected) "✓" else "",
-                                color = MaterialTheme.colorScheme.primary,
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
+                            if (selected) {
+                                androidx.compose.material3.Icon(
+                                    Icons.Filled.Check,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
                         }
                     }
                 }

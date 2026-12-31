@@ -65,6 +65,8 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 
 /**
  * Remote play from the library: join a friend as player 2, on the same Wi-Fi or with the invite
@@ -132,7 +134,7 @@ fun RemotePlayScreen(onBack: () -> Unit) {
                 // Reachable by the pad: it is the only control above the code field, so Up from
                 // there lands here and the page scrolls back to its top instead of sticking.
                 leading = {
-                    RoundAction("←", str("action.back"), onClick = onBack, controllerId = "remoteplay.top.back")
+                    RoundAction(Icons.AutoMirrored.Filled.ArrowBack, str("action.back"), onClick = onBack, controllerId = "remoteplay.top.back")
                 },
             )
             Column(

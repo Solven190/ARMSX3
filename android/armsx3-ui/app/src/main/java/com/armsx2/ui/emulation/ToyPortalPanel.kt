@@ -31,8 +31,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -1307,7 +1313,7 @@ private fun SearchRow(query: String, placeholder: String, onChange: (String) -> 
                 .padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("⌕", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
             Text(
                 query.ifEmpty { placeholder },
@@ -1318,7 +1324,7 @@ private fun SearchRow(query: String, placeholder: String, onChange: (String) -> 
         }
         if (query.isNotEmpty()) {
             TextButton(onClick = clear, modifier = Modifier.controllerFocusable("portal.create.clear", onConfirm = clear)) {
-                Text("✕")
+                Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -1332,7 +1338,7 @@ private fun PageRow(page: Int, pages: Int, onPage: (Int) -> Unit) {
 
     Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         OutlinedButton(onClick = previous, enabled = page > 0, modifier = Modifier.controllerFocusable("portal.create.previous", onConfirm = previous)) {
-            Text("‹")
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, modifier = Modifier.size(20.dp))
         }
         Text(
             str("portal.create.page").format(page + 1, pages),
@@ -1341,7 +1347,7 @@ private fun PageRow(page: Int, pages: Int, onPage: (Int) -> Unit) {
             modifier = Modifier.weight(1f),
         )
         OutlinedButton(onClick = next, enabled = page < pages - 1, modifier = Modifier.controllerFocusable("portal.create.next", onConfirm = next)) {
-            Text("›")
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(20.dp))
         }
     }
 }

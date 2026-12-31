@@ -50,6 +50,13 @@ import com.armsx2.ui.common.SettingSwitchRow
 import com.armsx2.ui.common.StatusChip
 import com.armsx2.ui.settings.controllerFocusable
 import com.armsx2.ui.theme.Success
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.SportsEsports
 
 /**
  * PS3 trophies, browsable from the library — RPCS3's own native trophy data, not
@@ -96,12 +103,12 @@ fun TrophiesScreen(
                         .replace("%2", totalTrophies.toString())
                         .replace("%3", state.games.size.toString())
                 },
-                leading = { RoundAction("←", str("action.back"), onBack) },
+                leading = { RoundAction(Icons.AutoMirrored.Filled.ArrowBack, str("action.back"), onBack) },
                 // Must re-refresh in the SAME scope. A bare `viewModel::refresh` would take
                 // the default and silently widen the in-game screen to every game.
                 actions = {
                     RoundAction(
-                        "↻",
+                        Icons.Filled.Refresh,
                         str("games.card.refresh"),
                         onClick = { viewModel.refresh(currentGameOnly) },
                     )
@@ -181,7 +188,7 @@ private fun GameGroup(
             Modifier.fillMaxWidth().clickable(onClick = toggle).padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TrophyImage(game.icon, fallback = "🎮", size = 54)
+            TrophyImage(game.icon, fallback = Icons.Filled.SportsEsports, size = 54)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -207,10 +214,11 @@ private fun GameGroup(
                 StatusChip(str("trophies.grade.platinum"), GradePlatinum)
                 Spacer(Modifier.width(8.dp))
             }
-            Text(
-                if (expanded) "▴" else "▾",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            androidx.compose.material3.Icon(
+                if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp),
             )
         }
     }
@@ -265,7 +273,7 @@ internal fun TrophyRow(trophy: TrophyRepository.Trophy) {
             // artwork itself is usually a spoiler.
             TrophyImage(
                 file = trophy.icon.takeUnless { masked },
-                fallback = "🏆",
+                fallback = Icons.Filled.EmojiEvents,
                 size = 46,
                 greyscale = !trophy.unlocked,
             )
@@ -310,11 +318,11 @@ internal fun TrophyRow(trophy: TrophyRepository.Trophy) {
 
 /** A trophy or game icon straight off the emulator's HDD, with a glyph fallback. */
 @Composable
-private fun TrophyImage(file: java.io.File?, fallback: String, size: Int, greyscale: Boolean = false) {
+private fun TrophyImage(file: java.io.File?, fallback: androidx.compose.ui.graphics.vector.ImageVector, size: Int, greyscale: Boolean = false) {
     val shape = RoundedCornerShape(11.dp)
     if (file == null) {
         Surface(Modifier.size(size.dp), shape = shape, color = MaterialTheme.colorScheme.surfaceVariant) {
-            Box(contentAlignment = Alignment.Center) { Text(fallback) }
+            Box(contentAlignment = Alignment.Center) { androidx.compose.material3.Icon(fallback, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size((size / 2).dp)) }
         }
         return
     }

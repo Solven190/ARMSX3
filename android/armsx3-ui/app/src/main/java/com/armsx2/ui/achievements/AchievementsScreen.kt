@@ -69,6 +69,11 @@ import com.armsx2.ui.theme.Danger
 import androidx.compose.ui.graphics.Color
 import com.armsx2.ui.theme.Success
 import kotlinx.coroutines.delay
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Star
 
 @Composable
 fun AchievementsScreen(onBack: () -> Unit, viewModel: AchievementsViewModel = viewModel()) {
@@ -84,7 +89,7 @@ fun AchievementsScreen(onBack: () -> Unit, viewModel: AchievementsViewModel = vi
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             ArmsTopBar(
                 title = "RetroAchievements",
-                leading = { RoundAction("←", str("action.back"), onBack) },
+                leading = { RoundAction(Icons.AutoMirrored.Filled.ArrowBack, str("action.back"), onBack) },
                 actions = {
                     if (state.loggedIn) {
                         if (state.avatarUrl.isNotBlank()) {
@@ -98,7 +103,7 @@ fun AchievementsScreen(onBack: () -> Unit, viewModel: AchievementsViewModel = vi
                         // Both totals: hardcore points (red) and softcore points (blue).
                         StatusChip("${state.score} HC", Danger)
                         StatusChip("${state.softcoreScore} SC")
-                        RoundAction("↻", str("games.card.refresh"), viewModel::refresh)
+                        RoundAction(Icons.Filled.Refresh, str("games.card.refresh"), viewModel::refresh)
                     }
                 },
             )
@@ -373,7 +378,7 @@ private fun AchievementAccount(
                             ),
                         ) { Text(str("action.reset")) }
                     } else {
-                        Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+                        androidx.compose.material3.Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
                     }
                 }
             }
@@ -752,7 +757,7 @@ private fun AchievementRow(item: AchievementItem) {
                 AsyncImage(item.iconUrl, item.title, Modifier.size(52.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)
             } else {
                 Surface(Modifier.size(52.dp), shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
-                    Box(contentAlignment = Alignment.Center) { Text("★") }
+                    Box(contentAlignment = Alignment.Center) { androidx.compose.material3.Icon(Icons.Filled.Star, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp)) }
                 }
             }
             Spacer(Modifier.width(13.dp))

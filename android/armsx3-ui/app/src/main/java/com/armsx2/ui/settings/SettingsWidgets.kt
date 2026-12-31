@@ -1,6 +1,5 @@
 package com.armsx2.ui.settings
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,7 +31,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
@@ -46,7 +44,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
 import com.armsx2.ui.common.AlertDialog
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -70,19 +74,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.nativeKeyCode
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -653,7 +658,7 @@ fun SettingsDivider() {
     )
 }
 
-/** Collapsible settings section: a tappable header (▸ collapsed / ▾ expanded) that
+/** Collapsible settings section: a tappable header (chevron collapsed / expanded) that
  *  shows or hides its content. Controller-focusable so a gamepad can open it. Shared
  *  by the Fixes / Pad / Performance / Renderer tabs to de-bloat long settings lists.
  *  [initiallyExpanded] lets a tab open its most-used section by default.
@@ -702,11 +707,11 @@ fun CollapsibleSection(
             fontWeight = FontWeight.Bold,
             modifier = Modifier.weight(1f),
         )
-        Text(
-            if (expanded) "▾" else "▸",
-            color = MaterialTheme.colorScheme.primary,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold,
+        Icon(
+            if (expanded) Icons.Filled.ExpandMore else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(18.dp),
         )
     }
     // Collapsed content is not composed at all, so its rows also drop out of the controller-focus
@@ -813,11 +818,9 @@ fun ToggleRow(
     }
 }
 
-/** Integer slider row — label + current value on top line, custom slim
- *  slider below. Replaces Material3's chunky default with a Canvas-drawn
- *  slider that matches the overlay's thin-line aesthetic: 3dp track,
- *  tick dots at each discrete step, 5dp thumb with a soft halo. Drag
- *  and tap-to-position both update the value.
+/** Integer slider row — label + current value on top line, stock
+ *  Material 3 slider below, with step arrows at either end. The arrows,
+ *  typed value, reset chip and controller left/right are unchanged.
  *
  *  [onReset], when non-null, puts a Reset chip on the row and wires the controller's
  *  confirm button to it. Pass null when the value already IS the default — "is there
@@ -938,17 +941,18 @@ fun IntSliderRow(
             }
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SliderStepArrow(SLIDER_DOWN_GLYPH, str("common.decrease"), enabled = value > min) {
+                SliderStepArrow(Icons.AutoMirrored.Filled.KeyboardArrowLeft, str("common.decrease"), enabled = value > min) {
                     if (value > min) onChangeSfx(value - 1)
                 }
                 DiscreteSlider(
+                    label = label,
                     value = value,
                     min = min,
                     max = max,
                     onChange = onChangeSfx,
                     modifier = Modifier.weight(1f),
                 )
-                SliderStepArrow(SLIDER_UP_GLYPH, str("common.increase"), enabled = value < max) {
+                SliderStepArrow(Icons.AutoMirrored.Filled.KeyboardArrowRight, str("common.increase"), enabled = value < max) {
                     if (value < max) onChangeSfx(value + 1)
                 }
             }
@@ -985,14 +989,11 @@ internal fun Modifier.swipeBetweenTabs(onSwipe: (Int) -> Unit): Modifier = compo
     }
 }
 
-internal const val SLIDER_DOWN_GLYPH = "‹"
-internal const val SLIDER_UP_GLYPH = "›"
-
 /** One step down or up, at either end of a slider's track: landing the thumb on an exact value is
  *  fiddly on a small screen. Holding the arrow keeps stepping. Not a controller stop of its own,
  *  since left and right on the slider row already step. */
 @Composable
-internal fun SliderStepArrow(glyph: String, description: String, enabled: Boolean, onStep: () -> Unit) {
+internal fun SliderStepArrow(icon: ImageVector, description: String, enabled: Boolean, onStep: () -> Unit) {
     val latestOnStep by rememberUpdatedState(onStep)
     val color = MaterialTheme.colorScheme.primary
     Box(
@@ -1019,12 +1020,11 @@ internal fun SliderStepArrow(glyph: String, description: String, enabled: Boolea
             },
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            glyph,
-            color = if (enabled) color else color.copy(alpha = 0.32f),
-            fontSize = 26.sp,
-            lineHeight = 26.sp,
-            fontWeight = FontWeight.Bold,
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = if (enabled) color else color.copy(alpha = 0.32f),
+            modifier = Modifier.size(26.dp),
         )
     }
 }
@@ -1109,199 +1109,43 @@ internal fun sliderStepForTyped(typed: String, min: Int, max: Int, format: (Int)
     return best
 }
 
-/** Custom slim discrete slider. Canvas-drawn so we don't have to fight
- *  Material's default touch target / thumb sizing. The thumb sits at the
- *  current step, tick dots mark every step in the range, and the active
- *  track fills from min to the current value in PS2 blue. */
+/** Stock Material 3 discrete slider. The range is normalised to
+ *  0..span so steps land on whole values; wide ranges slide continuously
+ *  and round instead. Not a focus stop of its own: the row around it owns
+ *  controller focus and left/right. */
 @Composable
 private fun DiscreteSlider(
+    label: String,
     value: Int,
     min: Int,
     max: Int,
     onChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val steps = (max - min).coerceAtLeast(1)
-    val frac = ((value - min).toFloat() / steps.toFloat()).coerceIn(0f, 1f)
-    // pointerInput is keyed only on (min, max), so its gesture coroutine captures
-    // the onChange lambda from first composition and never restarts. That stale
-    // lambda also captures a stale Settings snapshot, so editing one slider after
-    // another reverted the first (the EE Cycle Rate/Skip bug). Route every gesture
-    // through the always-current lambda instead.
+    val span = (max - min).coerceAtLeast(1)
+    // Route every write through the always-current value and lambda: a drag
+    // outlives recompositions, and a captured onChange would carry a stale
+    // settings snapshot that reverts sibling rows.
+    val latestValue by rememberUpdatedState(value)
     val latestOnChange by rememberUpdatedState(onChange)
-    val activeColor = MaterialTheme.colorScheme.primary
-    val inactiveTrackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-    val inactiveTickColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
-    val thumbHighlight = MaterialTheme.colorScheme.onPrimary
-
-    Box(
+    var lastRaw by remember { mutableFloatStateOf((value - min).coerceIn(0, span).toFloat()) }
+    Slider(
+        value = (value - min).coerceIn(0, span).toFloat(),
+        onValueChange = { raw ->
+            lastRaw = raw
+            val stepped = min + raw.roundToInt().coerceIn(0, span)
+            if (stepped != latestValue) latestOnChange(stepped)
+        },
         modifier = modifier
-            .fillMaxWidth()
-            .height(28.dp)
-            .pointerInput(min, max) {
-                // -- Approach C: axis-arbitrated gesture, built from first principles on
-                // awaitPointerEvent so the parent verticalScroll and this slider never
-                // both act on the same drag.
-                //
-                // The slider lives inside a Column with Modifier.verticalScroll. That
-                // scroll container installs its OWN pointer handler that, once it detects
-                // vertical touch-slop, starts consuming the drag (marking each change as
-                // consumed) to move the list. Our handler must therefore:
-                //   1. Never mutate the value on a bare touch-down (the OLD bug: down
-                //      immediately jogged the slider even when the user meant to scroll).
-                //   2. Wait past touch-slop and decide by DOMINANT AXIS:
-                //        - vertical wins  -> do nothing, leave the change UNconsumed so
-                //          the parent verticalScroll takes over and scrolls the list.
-                //        - horizontal wins -> claim the pointer (consume) and drive the
-                //          value, following the finger live until lift.
-                //   3. Stay ONE awaitEachGesture, so a drag doesn't stall after its first jump
-                //      (the OTHER old bug).
-                //   4. Route every value write through latestOnChange (never the captured
-                //      onChange), so editing this slider can't revert a sibling.
-                val edgePx = 6.dp.toPx()
-                fun frac(x: Float): Float {
-                    val usable = (size.width - edgePx * 2).coerceAtLeast(1f)
-                    return ((x - edgePx) / usable).coerceIn(0f, 1f)
-                }
-                fun commit(x: Float) {
-                    latestOnChange(min + (frac(x) * steps).roundToInt())
-                }
-                val slop = viewConfiguration.touchSlop
-
-                awaitEachGesture {
-                    // awaitFirstDown(requireUnconsumed = false): suspends until the first
-                    // pointer presses inside our bounds, returning that PointerInputChange.
-                    // We do NOT consume it and we do NOT touch the value yet — a touch-down
-                    // that turns into a vertical scroll must leave the slider untouched.
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    val pointerId: PointerId = down.id
-                    var totalDx = 0f
-                    var totalDy = 0f
-                    var mode = 0 // 0 = undecided, 1 = horizontal (ours), 2 = vertical (parent's)
-
-                    // Accumulate motion until we cross touch-slop, then lock the axis.
-                    // Pass ordering is the whole reason this works: the slider is a
-                    // DESCENDANT of the verticalScroll node, and on PointerEventPass.Main
-                    // events dispatch child -> ancestor. So on Main WE (the child) see each
-                    // move BEFORE verticalScroll does. If we lock horizontal and consume,
-                    // the parent never gets an unconsumed move and cannot scroll. If we lock
-                    // vertical and DON'T consume, verticalScroll — running right after us on
-                    // the same Main event — receives the unconsumed move and scrolls. The
-                    // isConsumed early-out below is a belt-and-suspenders guard for the rare
-                    // case some other node consumed first; it is not the primary mechanism.
-                    while (mode == 0) {
-                        val event = awaitPointerEvent(PointerEventPass.Main)
-                        val change = event.changes.firstOrNull { it.id == pointerId } ?: break
-                        if (!change.pressed) break // lifted before slop: a tap, which changes nothing
-
-                        // If an ancestor already consumed this change (e.g. the parent's
-                        // vertical-scroll handler locked the drag), concede: vertical wins,
-                        // stop arbitrating, and never write the value.
-                        if (change.isConsumed) { mode = 2; break }
-
-                        val d = change.positionChange() // per-event delta in local px
-                        totalDx += d.x
-                        totalDy += d.y
-                        if (abs(totalDx) >= slop || abs(totalDy) >= slop) {
-                            // Dominant-axis decision at the moment slop is first crossed.
-                            mode = if (abs(totalDx) >= abs(totalDy)) 1 else 2
-                        }
-                    }
-
-                    when (mode) {
-                        1 -> {
-                            // Horizontal drag is ours. Seed the value from the current finger
-                            // position, then follow it live. Consume each change so the parent
-                            // verticalScroll can't also steal this gesture.
-                            var pos = down.position.x + totalDx
-                            commit(pos)
-                            var active = true
-                            while (active) {
-                                val event = awaitPointerEvent(PointerEventPass.Main)
-                                val change = event.changes.firstOrNull { it.id == pointerId }
-                                if (change == null || !change.pressed) { active = false }
-                                else {
-                                    pos = change.position.x
-                                    commit(pos)
-                                    change.consume() // claim it; blocks parent scroll
-                                }
-                            }
-                        }
-                        2 -> {
-                            // Vertical won (or the parent already claimed it). Do nothing:
-                            // leave every change UNconsumed so Modifier.verticalScroll drives
-                            // the list. The slider value is never modified.
-                        }
-                        else -> {
-                            // Lifted before either axis crossed slop: a tap. It leaves the value alone,
-                            // since a tap here is as often a finger stopping the list as it scrolls.
-                            // Exact values have the arrows and the typed number beside the slider.
-                        }
-                    }
-                }
-            },
-    ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val edgePx = 6.dp.toPx()
-            val usable = (size.width - edgePx * 2).coerceAtLeast(1f)
-            val centerY = size.height / 2f
-            val trackThickness = 4.dp.toPx()
-            val trackY = centerY - trackThickness / 2f
-
-            // Inactive track (full width between edge insets).
-            drawRoundRect(
-                color = inactiveTrackColor,
-                topLeft = Offset(edgePx, trackY),
-                size = Size(usable, trackThickness),
-                cornerRadius = CornerRadius(trackThickness / 2f),
-            )
-            // Active fill (min → current value).
-            drawRoundRect(
-                color = activeColor,
-                topLeft = Offset(edgePx, trackY),
-                size = Size(usable * frac, trackThickness),
-                cornerRadius = CornerRadius(trackThickness / 2f),
-            )
-
-            // Tick dots — only when the step count is small enough to read.
-            // Cycle Rate is -3..3 (7 steps), Cycle Skip is 0..3 (4 steps),
-            // both well within range. For wider sliders the ticks would
-            // crowd, so we skip them.
-            if (steps in 2..12) {
-                val tickRadius = 2.dp.toPx()
-                for (i in 0..steps) {
-                    val tickFrac = i.toFloat() / steps
-                    val tickX = edgePx + usable * tickFrac
-                    val onActive = tickFrac <= frac
-                    drawCircle(
-                        color = if (onActive) activeColor else inactiveTickColor,
-                        radius = tickRadius,
-                        center = Offset(tickX, centerY),
-                    )
-                }
-            }
-
-            // Thumb: outer halo + solid body + inner highlight pip. The
-            // halo softens the dot against the dim backdrop without making
-            // the thumb feel as heavy as Material's default 20dp circle.
-            val thumbX = edgePx + usable * frac
-            drawCircle(
-                color = activeColor.copy(alpha = 0.25f),
-                radius = 11.dp.toPx(),
-                center = Offset(thumbX, centerY),
-            )
-            drawCircle(
-                color = activeColor,
-                radius = 8.dp.toPx(),
-                center = Offset(thumbX, centerY),
-            )
-            drawCircle(
-                color = thumbHighlight,
-                radius = 2.5.dp.toPx(),
-                center = Offset(thumbX, centerY),
-            )
-        }
-    }
+            .focusProperties { canFocus = false }
+            .semantics { contentDescription = label },
+        valueRange = 0f..span.toFloat(),
+        steps = if (span in 2..100) span - 1 else 0,
+        onValueChangeFinished = {
+            val stepped = min + lastRaw.roundToInt().coerceIn(0, span)
+            if (stepped != latestValue) latestOnChange(stepped)
+        },
+    )
 }
 
 /** Segmented chooser row — label on left, horizontal chip strip on right.

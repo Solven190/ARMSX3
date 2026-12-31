@@ -9,10 +9,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -82,7 +87,7 @@ fun RpcnScreen(onBack: () -> Unit) {
             Column(Modifier.fillMaxSize()) {
                 ArmsTopBar(
                     title = str("rpcn.screen.title"),
-                    leading = { RoundAction("←", str("action.back"), onClick = onBack) },
+                    leading = { RoundAction(Icons.AutoMirrored.Filled.ArrowBack, str("action.back"), onClick = onBack) },
                 )
                 Column(
                     Modifier
@@ -145,7 +150,12 @@ private fun RpcnSettingsLink() {
                 )
                 Text(str("rpcn.settings.note"), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text("\u203A", fontSize = 30.sp, color = MaterialTheme.colorScheme.primary)
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                modifier = Modifier.size(30.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }

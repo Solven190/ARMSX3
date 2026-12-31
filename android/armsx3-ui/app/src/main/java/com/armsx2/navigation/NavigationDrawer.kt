@@ -22,6 +22,27 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Album
+import androidx.compose.material.icons.filled.AutoFixHigh
+import androidx.compose.material.icons.filled.DeviceThermostat
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.Handyman
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Newspaper
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.SatelliteAlt
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Sensors
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.Column
@@ -55,7 +76,7 @@ import android.content.res.Configuration
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.armsx2.runtime.MainActivityRuntime
@@ -66,7 +87,7 @@ import com.armsx2.ui.common.StatusChip
 import com.armsx2.ui.settings.controllerFocusable
 
 // Warm gold for the RetroAchievements trophy, matching the old (refresh) UI's
-// gold trophy rather than the flat monochrome nav glyphs.
+// gold trophy rather than the flat monochrome nav icons.
 private val TrophyGold = Color(0xFFFFC93C)
 
 // Exit is the only row here that ends your session, so it gets the standard power-red rather
@@ -104,7 +125,7 @@ internal fun openExternalUrl(context: Context, url: String) {
 
 private data class DrawerItem(
     val titleKey: String,
-    val glyph: String,
+    val icon: ImageVector? = null,
     // A nav destination OR an action (onAction). Action rows (e.g. Boot BIOS) run onAction and
     // close the drawer instead of navigating to a screen.
     val destination: AppRoute? = null,
@@ -112,12 +133,12 @@ private data class DrawerItem(
     // Null = tint the icon like the row's text. Only the trophy pins a fixed colour.
     val iconTint: Color? = null,
     val onAction: (() -> Unit)? = null,
-    // Overlay the live "friends online" count on this row's glyph. Only Friends uses it — the
+    // Overlay the live "friends online" count on this row's icon. Only Friends uses it — the
     // point is to be visible from the drawer without opening the screen.
     val friendsBadge: Boolean = false,
-    // RPCN shows the firmware's own avatar for this user in place of its glyph, once it is read
+    // RPCN shows the firmware's own avatar for this user in place of its icon, once it is read
     val rpcnAvatar: Boolean = false,
-    // XMB Mode shows the ARMSX3 logo's wave in place of a glyph
+    // XMB Mode shows the ARMSX3 logo's wave in place of an icon
     val xmbWave: Boolean = false,
 )
 
@@ -202,58 +223,57 @@ fun NavigationDrawer(
 private fun DrawerContent(selected: AppRoute, onNavigate: (AppRoute) -> Unit, onDismiss: () -> Unit, onExit: () -> Unit) {
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val context = LocalContext.current
-    // Intuitive glyphs that read as what they do — matching the in-game overlay's emoji-icon style
-    // (the old box-drawing characters like ▦ ◉ ⌁ ✦ were unclear per tester feedback).
+    // Material icons that read as what they do.
     val primary = listOf(
-        DrawerItem("games.section.library", "🎮", AppRoute.Home),
+        DrawerItem("games.section.library", Icons.Filled.VideoLibrary, AppRoute.Home),
         // Boot any file without adding it to the library: an ISO, a playlist, an EBOOT, or a .pkg,
         // which installs first. Ported from ARMSX2's drawer.
-        DrawerItem("action.launchGame", "📂", onAction = { MainActivityRuntime.promptLaunchGame(); onDismiss() }),
+        DrawerItem("action.launchGame", Icons.Filled.FolderOpen, onAction = { MainActivityRuntime.promptLaunchGame(); onDismiss() }),
         // Boot straight into the PS2 system BIOS with no disc — distinct from "BIOS Location"
         // below, which only points the emulator at your BIOS file.
-        DrawerItem("bios.boot.title", "▶️", onAction = { MainActivityRuntime.startBios(); onDismiss() }),
+        DrawerItem("bios.boot.title", Icons.Filled.PlayArrow, onAction = { MainActivityRuntime.startBios(); onDismiss() }),
         // The app itself laid out as the console's XMB, coming up with its boot animation.
-        DrawerItem("xmb.mode", "", onAction = { com.armsx2.ui.xmb.XmbMode.enter(); onDismiss() }, xmbWave = true),
+        DrawerItem("xmb.mode", null, onAction = { com.armsx2.ui.xmb.XmbMode.enter(); onDismiss() }, xmbWave = true),
         // ARMSX3: RetroAchievements removed - RA has no PS3 support at all, so
         // the screen could only ever be empty. PS3 TROPHIES take its slot: RPCS3
         // tracks the real ones the games unlock, and its own list is reachable only
         // from inside a running game (the home menu's Trophies item, which shows
         // that game's set alone). This is the across-titles browser, which was
         // Qt-only upstream and so had no Android entry point at all.
-        DrawerItem("trophies.title", "🏆", AppRoute.Trophies),
-        DrawerItem("action.appSettings", "⚙️", AppRoute.Settings()),
+        DrawerItem("trophies.title", Icons.Filled.EmojiEvents, AppRoute.Trophies, iconTint = TrophyGold),
+        DrawerItem("action.appSettings", Icons.Filled.Settings, AppRoute.Settings()),
         // Everything the core exposes, generated from its config tree rather than
         // hand-written. The curated tabs above stay small on purpose; this is the
         // escape hatch for the rest of the PS3 config.
-        DrawerItem("core.settings.title", "🧩", AppRoute.CoreSettings),
+        DrawerItem("core.settings.title", Icons.Filled.Extension, AppRoute.CoreSettings),
     )
     val managers = listOf(
         // Moved off the library overflow menu, which was its only entry point. Sits first, beside
         // BIOS Location: both answer "where are my files".
-        DrawerItem("games.overflow.setup", "📂",
+        DrawerItem("games.overflow.setup", Icons.Filled.Folder,
             onAction = { MainActivityRuntime.reopenSetup(); onDismiss() }),
-        DrawerItem("setup.step.bios.title", "📀", AppRoute.BiosManager),
+        DrawerItem("setup.step.bios.title", Icons.Filled.Album, AppRoute.BiosManager),
         // Install .pkg games/updates/DLC. The native installer was always there; this
         // is the entry point it never had.
-        DrawerItem("packages.title", "📦", AppRoute.PackageInstaller),
+        DrawerItem("packages.title", Icons.Filled.Inventory2, AppRoute.PackageInstaller),
         // Online play: the RPCN account, its friends and servers. In Settings it only appears
         // once PSN status is RPCN, which was no help to someone looking for where to sign in.
-        DrawerItem("rpcn.screen.title", "\uD83D\uDEF0\uFE0F", AppRoute.Rpcn, rpcnAvatar = true),
+        DrawerItem("rpcn.screen.title", Icons.Filled.SatelliteAlt, AppRoute.Rpcn, rpcnAvatar = true),
         // ARMSX3: PS2 memory cards removed - PS3 uses HDD save data instead.
-        DrawerItem("savestate.title.loadManage", "📥", AppRoute.SaveManager()),
-        DrawerItem("tab.controls", "🕹️", AppRoute.ControllerManager),
+        DrawerItem("savestate.title.loadManage", Icons.Filled.Save, AppRoute.SaveManager()),
+        DrawerItem("tab.controls", Icons.Filled.SportsEsports, AppRoute.ControllerManager),
         // Patches: RPCS3's own hash-addressed patch.yml, not PNACH. Goes to the
         // global list; per-game patches are reached from the game's own settings,
         // where the serial filters the list.
-        DrawerItem("tab.patches", "\u2728", AppRoute.Settings(SettingsCategory.Patches)),
+        DrawerItem("tab.patches", Icons.Filled.AutoFixHigh, AppRoute.Settings(SettingsCategory.Patches)),
         // Mods: the library filtered to titles that can take them. Unlike Patches there is no
         // global mod list to show, so this is a front door rather than a second view of the
         // same data. The per-game tab is the last chip in a scrolling strip behind a long
         // press, which is no way to find out a feature exists.
-        DrawerItem("mods.library.title", "\uD83D\uDEE0\uFE0F", AppRoute.ModLibrary),
+        DrawerItem("mods.library.title", Icons.Filled.Handyman, AppRoute.ModLibrary),
         // Its own row under Mods, not a tab inside it: both change how a game runs, but clock caps
         // are for every game at once and have nothing to do with the moddable-titles list.
-        DrawerItem("underclock.title", "\uD83C\uDF21\uFE0F", AppRoute.Underclocking),
+        DrawerItem("underclock.title", Icons.Filled.DeviceThermostat, AppRoute.Underclocking),
         // ARMSX3: texture packs removed. PCSX2 replaces GS textures by hash;
         // RPCS3 has no texture-replacement system, so the screen managed nothing.
         // RetroArch shader chains cover this ground and live in Renderer settings.
@@ -261,25 +281,25 @@ private fun DrawerContent(selected: AppRoute, onNavigate: (AppRoute) -> Unit, on
     // Link-out rows: they reuse the existing onAction path (like Boot BIOS) rather than a
     // destination, so they leave the drawer via startActivity and close it behind them.
     val about = listOf(
-        DrawerItem("about.discord", "💬", iconRes = com.armsx2.R.drawable.ic_discord,
+        DrawerItem("about.discord", null, iconRes = com.armsx2.R.drawable.ic_discord,
             onAction = { openExternalUrl(context, DiscordUrl); onDismiss() }),
-        DrawerItem("about.github", "🐙", iconRes = com.armsx2.R.drawable.ic_github,
+        DrawerItem("about.github", null, iconRes = com.armsx2.R.drawable.ic_github,
             onAction = { openExternalUrl(context, GithubUrl); onDismiss() }),
-        DrawerItem("about.website", "🌐", onAction = { openExternalUrl(context, WebsiteUrl); onDismiss() }),
+        DrawerItem("about.website", Icons.Filled.Language, onAction = { openExternalUrl(context, WebsiteUrl); onDismiss() }),
         // In-app release notes. A destination rather than a link-out because the point is to read
         // what changed without leaving for a browser — the GitHub row above is still there for
         // anyone who wants the repo itself.
-        DrawerItem("news.title", "📰", AppRoute.News),
-        DrawerItem("friends.title", "👥", AppRoute.Friends, friendsBadge = true),
-        DrawerItem("remoteplay.title", "📡", AppRoute.RemotePlay),
+        DrawerItem("news.title", Icons.Filled.Newspaper, AppRoute.News),
+        DrawerItem("friends.title", Icons.Filled.Group, AppRoute.Friends, friendsBadge = true),
+        DrawerItem("remoteplay.title", Icons.Filled.Sensors, AppRoute.RemotePlay),
         // About left the settings tab strip: it is a read-only page, not a setting, and it sat in
         // the tab row costing a slot on every settings visit.
-        DrawerItem("about.title", "ℹ️", AppRoute.About),
+        DrawerItem("about.title", Icons.Filled.Info, AppRoute.About),
     )
     // Exit gets its own trailing section. It was briefly filed under ABOUT, next to the Discord and
     // GitHub links, where nobody would think to look for "quit".
     val session = listOf(
-        DrawerItem("games.toolbar.exit", "⏻", iconRes = com.armsx2.R.drawable.ic_power,
+        DrawerItem("games.toolbar.exit", null, iconRes = com.armsx2.R.drawable.ic_power,
             iconTint = ExitRed, onAction = onExit),
     )
 
@@ -340,7 +360,7 @@ private fun DrawerSection(
             // (it jumped Trophies -> All Core Settings). titleKeys are unique per row.
             controllerId = "drawer.${item.titleKey}",
             title = str(item.titleKey),
-            glyph = item.glyph,
+            icon = item.icon,
             iconRes = item.iconRes,
             iconTint = item.iconTint,
             friendsBadge = item.friendsBadge,
@@ -356,7 +376,7 @@ private fun DrawerSection(
 private fun DrawerRow(
     controllerId: String,
     title: String,
-    glyph: String,
+    icon: ImageVector? = null,
     iconRes: Int? = null,
     // Null tints the icon like the row's text. Only the trophy wants a fixed brand colour;
     // the About rows' marks must follow the row so they don't render gold.
@@ -392,24 +412,26 @@ private fun DrawerRow(
                     com.armsx2.ui.xmb.XmbWaveIcon(Modifier.size(26.dp))
                 }
             } else if (rpcnAvatar) {
-                // The glyph until the picture is read, and for good without the firmware
+                // The icon until the picture is read, and for good without the firmware
                 val avatar = com.armsx2.ui.settings.rememberDefaultAvatar()
                 Box(Modifier.width(32.dp), contentAlignment = Alignment.CenterStart) {
                     if (avatar != null) {
                         androidx.compose.foundation.Image(avatar, contentDescription = null, modifier = Modifier.size(28.dp))
                     } else {
-                        Text(glyph, color = contentColor, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        if (icon != null) Icon(icon, contentDescription = null, tint = iconTint ?: contentColor, modifier = Modifier.size(24.dp))
                     }
                 }
             } else if (friendsBadge) {
                 Box(Modifier.width(32.dp)) {
-                    Text(glyph, color = contentColor, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    if (icon != null) Icon(icon, contentDescription = null, tint = iconTint ?: contentColor, modifier = Modifier.size(24.dp).align(Alignment.CenterStart))
                     com.armsx2.ui.friends.FriendsCountBadge(
                         Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-6).dp),
                     )
                 }
-            } else {
-                Text(glyph, color = contentColor, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(32.dp))
+            } else if (icon != null) {
+                Box(Modifier.width(32.dp), contentAlignment = Alignment.Center) {
+                    Icon(icon, contentDescription = null, tint = iconTint ?: contentColor, modifier = Modifier.size(24.dp))
+                }
             }
             Text(title, color = contentColor, style = MaterialTheme.typography.titleMedium)
         }

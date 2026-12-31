@@ -26,7 +26,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.SettingsBackupRestore
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.OutlinedButton
@@ -319,7 +331,7 @@ fun AppTab() {
                     color = MaterialTheme.colorScheme.primaryContainer,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                        Text("◎", color = MaterialTheme.colorScheme.primary, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                        Icon(Icons.Filled.Language, contentDescription = null, modifier = Modifier.size(23.dp), tint = MaterialTheme.colorScheme.primary)
                     }
                 }
                 Spacer(Modifier.width(12.dp))
@@ -331,7 +343,7 @@ fun AppTab() {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Text("›", color = MaterialTheme.colorScheme.primary, fontSize = 26.sp)
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(26.dp), tint = MaterialTheme.colorScheme.primary)
             }
         }
 
@@ -1144,7 +1156,7 @@ private fun ClearCacheRow() {
                 color = MaterialTheme.colorScheme.primaryContainer,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                    Text("🧹", fontSize = 21.sp)
+                    Icon(Icons.Filled.CleaningServices, contentDescription = null, modifier = Modifier.size(21.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
             }
             Spacer(Modifier.width(12.dp))
@@ -1493,7 +1505,7 @@ private fun ResetAllSettingsRow() {
                 color = MaterialTheme.colorScheme.errorContainer,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                    Text("↺", fontSize = 21.sp)
+                    Icon(Icons.Filled.RestartAlt, contentDescription = null, modifier = Modifier.size(21.dp), tint = MaterialTheme.colorScheme.onErrorContainer)
                 }
             }
             Spacer(Modifier.width(12.dp))
@@ -1683,8 +1695,8 @@ private fun BackupRestoreRows() {
         if (!busy) importer.launch(arrayOf("application/zip", "application/octet-stream"))
     }
 
-    BackupActionRow("💾", "app.backup.export", "app.backup.export.desc", status, busy, doExport)
-    BackupActionRow("📥", "app.backup.import", "app.backup.import.desc", "", busy, doImport)
+    BackupActionRow(Icons.Filled.FileUpload, "app.backup.export", "app.backup.export.desc", status, busy, doExport)
+    BackupActionRow(Icons.Filled.FileDownload, "app.backup.import", "app.backup.import.desc", "", busy, doImport)
     GameSettingsTransferRows(busy)
 
     // Save-data import. Sits here rather than in a library screen because it is the same act as
@@ -1748,9 +1760,9 @@ private fun BackupRestoreRows() {
     }
     val doSaveFolderImport = { if (!busy) saveFolderPicker.launch(null) }
 
-    BackupActionRow("🎮", "app.savedata.import", "app.savedata.import.desc", "", busy, doSaveImport)
+    BackupActionRow(Icons.Filled.FileDownload, "app.savedata.import", "app.savedata.import.desc", "", busy, doSaveImport)
     BackupActionRow(
-        "📂", "app.savedata.importFolder", "app.savedata.importFolder.desc", "", busy,
+        Icons.Filled.FolderOpen, "app.savedata.importFolder", "app.savedata.importFolder.desc", "", busy,
         doSaveFolderImport,
     )
     // Under both imports because it is the usual reason one fails: a save copied off a console is
@@ -1837,7 +1849,7 @@ private fun BackupRestoreRows() {
             },
         )
     } else {
-        BackupActionRow("💾", "app.savedata.manage", "app.savedata.manage.desc", "", busy) {
+        BackupActionRow(Icons.Filled.Save, "app.savedata.manage", "app.savedata.manage.desc", "", busy) {
             savesShown = !savesShown
             if (savesShown) refreshSaves()
         }
@@ -1888,12 +1900,12 @@ private fun BackupRestoreRows() {
             ) { MainActivityRuntime.resetAppToDefaults(context) }
         }
     }
-    BackupActionRow("♻️", "app.reset", "app.reset.desc", "", busy, doReset)
+    BackupActionRow(Icons.Filled.SettingsBackupRestore, "app.reset", "app.reset.desc", "", busy, doReset)
 }
 
 @Composable
 internal fun BackupActionRow(
-    emoji: String,
+    icon: ImageVector,
     labelKey: String,
     descKey: String,
     status: String,
@@ -1919,7 +1931,7 @@ internal fun BackupActionRow(
                 color = MaterialTheme.colorScheme.primaryContainer,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                    Text(emoji, fontSize = 21.sp)
+                    Icon(icon, contentDescription = null, modifier = Modifier.size(21.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
             }
             Spacer(Modifier.width(12.dp))

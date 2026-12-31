@@ -89,19 +89,25 @@ fun BoxScope.KeyboardExtraKeys() {
             .imePadding()
             .navigationBarsPadding(),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 6.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        // A key strip is never mirrored: Esc/arrows/Fn keep their left-to-right order
+        // in RTL languages, as the library and XMB keyboards already do.
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
         ) {
-            for (key in if (showFn) FN_KEYS else BASE_KEYS) {
-                KeyCap(key.label, wide = key.wide) { SoftKeyboard.tap(key.code) }
-            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 6.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                for (key in if (showFn) FN_KEYS else BASE_KEYS) {
+                    KeyCap(key.label, wide = key.wide) { SoftKeyboard.tap(key.code) }
+                }
 
-            KeyCap(if (showFn) "abc" else "Fn", accent = true) { showFn = !showFn }
+                KeyCap(if (showFn) "abc" else "Fn", accent = true) { showFn = !showFn }
+            }
         }
     }
 }

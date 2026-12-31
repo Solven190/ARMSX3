@@ -66,6 +66,9 @@ import com.armsx3.Rpcs3Bridge
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Group
 
 /**
  * Who else is in ARMSX2 right now, via Discord.
@@ -80,7 +83,7 @@ fun FriendsScreen(onBack: () -> Unit) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             ArmsTopBar(
                 title = str("friends.title"),
-                leading = { RoundAction("←", str("action.back"), onClick = onBack) },
+                leading = { RoundAction(Icons.AutoMirrored.Filled.ArrowBack, str("action.back"), onClick = onBack) },
                 // Who you are on each: the RPCN account (with the avatar games show) and Discord
                 actions = {
                     RpcnSelfChip(Modifier.padding(horizontal = 6.dp), caption = "RPCN")
@@ -370,11 +373,11 @@ fun FriendsCountBadge(modifier: Modifier = Modifier) {
     }
 }
 
-/** The 👥 glyph with [FriendsCountBadge] pinned to its corner. */
+/** The Group icon with [FriendsCountBadge] pinned to its corner. */
 @Composable
 fun FriendsGlyphWithBadge(color: Color, glyphSize: androidx.compose.ui.unit.TextUnit = 22.sp) {
     Box {
-        Text("\uD83D\uDC65", color = color, fontSize = glyphSize, fontWeight = FontWeight.Bold)
+        androidx.compose.material3.Icon(Icons.Filled.Group, contentDescription = null, tint = color, modifier = Modifier.size(glyphSize.value.dp))
         FriendsCountBadge(Modifier.align(Alignment.TopEnd).offset(x = 7.dp, y = (-6).dp))
     }
 }

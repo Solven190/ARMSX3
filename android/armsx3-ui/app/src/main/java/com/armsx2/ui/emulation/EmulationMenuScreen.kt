@@ -55,7 +55,42 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import com.armsx2.ui.common.AlertDialog
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Done
+import androidx.compose.material.icons.filled.DonutLarge
+import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.material.icons.filled.Eject
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.FiberManualRecord
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Monitor
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.OpenWith
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Preview
+import androidx.compose.material.icons.filled.RadioButtonChecked
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -74,6 +109,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.contentDescription
@@ -416,7 +452,7 @@ fun EmulationMenuScreen(viewModel: EmulationMenuViewModel = viewModel()) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text("☰", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                        Icon(Icons.Filled.Menu, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                         Text(str("menu.peek.show"), style = MaterialTheme.typography.labelLarge)
                     }
                 }
@@ -640,7 +676,7 @@ private fun MenuPage(
                         // Most fixes are read when the game boots, and the core keeps a change
                         // to one for the next boot (issue #228). In-game only, as here.
                         Spacer(Modifier.height(8.dp))
-                        CompactAction(str("backend.applyRestart"), "↻", Modifier.fillMaxWidth(), MainActivityRuntime::restart)
+                        CompactAction(str("backend.applyRestart"), Icons.Filled.RestartAlt, Modifier.fillMaxWidth(), MainActivityRuntime::restart)
                     }
                     EmulationMenuTab.Performance -> PerformancePane(state, viewModel)
                     EmulationMenuTab.Controls -> ControlsPane(state, viewModel)
@@ -720,11 +756,11 @@ private fun MenuRailTab(tab: EmulationMenuTab, active: Boolean, onSelect: (Emula
         ),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = tabGlyph(tab),
-                fontSize = 23.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            Icon(
+                tabIcon(tab),
+                contentDescription = null,
+                tint = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp),
             )
         }
     }
@@ -763,11 +799,11 @@ private fun MenuTab(
                 else MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = tabGlyph(tab),
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    Icon(
+                        tabIcon(tab),
+                        contentDescription = null,
+                        tint = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
                     )
                 }
             }
@@ -783,22 +819,19 @@ private fun MenuTab(
     }
 }
 
-// Rail tab icons. No monochrome Unicode exists for gamepad/wrench/trophy/display, so those
-// use color emoji (the bundled NotoColorEmoji renders them); Session keeps its clean text
-// glyph. Performance uses the high-voltage emoji so it reads as a yellow lightning bolt.
-// Options carries the settings gear; the full-settings shortcut below the rail divider uses
-// a distinct "open" glyph so there aren't two gears.
-private fun tabGlyph(tab: EmulationMenuTab): String = when (tab) {
-    EmulationMenuTab.Session -> "☰"
-    EmulationMenuTab.Graphics -> "🖥️"
-    EmulationMenuTab.Fixes -> "🔧"
-    EmulationMenuTab.Performance -> "⚡"
-    EmulationMenuTab.Controls -> "🎮"
-    EmulationMenuTab.Options -> "⚙"
-    EmulationMenuTab.Achievements -> "🏆"
-    // The trophy cup, same glyph the library drawer's Trophies row uses. It does not collide
-    // with the RA tab above because that one is filtered out of the rail on ARMSX3.
-    EmulationMenuTab.Trophies -> "🏆"
+// Rail tab icons, Material throughout. Options carries the settings gear; the full-settings
+// shortcut in the Options pane uses the same gear beside its label, which reads fine there.
+private fun tabIcon(tab: EmulationMenuTab): ImageVector = when (tab) {
+    EmulationMenuTab.Session -> Icons.Filled.Menu
+    EmulationMenuTab.Graphics -> Icons.Filled.Monitor
+    EmulationMenuTab.Fixes -> Icons.Filled.Build
+    EmulationMenuTab.Performance -> Icons.Filled.Bolt
+    EmulationMenuTab.Controls -> Icons.Filled.SportsEsports
+    EmulationMenuTab.Options -> Icons.Filled.Settings
+    EmulationMenuTab.Achievements -> Icons.Filled.EmojiEvents
+    // The trophy cup. It does not collide with the RA tab above because that one is
+    // filtered out of the rail on ARMSX3.
+    EmulationMenuTab.Trophies -> Icons.Filled.EmojiEvents
 }
 
 @Composable
@@ -902,7 +935,7 @@ private fun MenuHeader(
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
         ) {
             Box(Modifier.padding(horizontal = 11.dp, vertical = 9.dp)) {
-                Text("👁", fontSize = 19.sp)
+                Icon(Icons.Filled.Visibility, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
             }
         }
 
@@ -944,21 +977,21 @@ private fun SessionPane(state: EmulationMenuUiState, viewModel: EmulationMenuVie
     // not in a save state), so those are PS3 games' only. (From cAmSX3 by Psy3d.)
     val arcade = com.armsx3.ArcadeGames.running()
     val actions = buildList {
-        add(MenuAction(str("action.resume"), str("action.play"), "▶", Success, key = "resume", action = viewModel::resume))
-        add(MenuAction(str("memcard.restart"), str("action.reset"), "↻", null, key = "restart", action = MainActivityRuntime::restart))
-        if (!arcade) add(MenuAction(str("action.changeDisc"), str("action.changeDisc.detail"), "⏏", null, key = "changeDisc") {
+        add(MenuAction(str("action.resume"), str("action.play"), Icons.Filled.PlayArrow, Success, key = "resume", action = viewModel::resume))
+        add(MenuAction(str("memcard.restart"), str("action.reset"), Icons.Filled.RestartAlt, null, key = "restart", action = MainActivityRuntime::restart))
+        if (!arcade) add(MenuAction(str("action.changeDisc"), str("action.changeDisc.detail"), Icons.Filled.Eject, null, key = "changeDisc") {
             discCard = if (discCard == false) null else false
         })
         if (canSwap && !arcade) {
-            add(MenuAction(str("action.swapDisc"), str("action.swapDisc.detail"), "⇄", null, key = "swapDisc") {
+            add(MenuAction(str("action.swapDisc"), str("action.swapDisc.detail"), Icons.Filled.SwapHoriz, null, key = "swapDisc") {
                 discCard = if (discCard == true) null else true
             })
         }
         // Skylanders, Disney Infinity and LEGO Dimensions figures (ToyPortalPanel)
         if (onOpenPortal != null && !arcade) {
-            add(MenuAction(str("portal.button"), "Skylanders, Disney Infinity, LEGO Dimensions", "\u25CE", null, key = "portal", action = onOpenPortal))
+            add(MenuAction(str("portal.button"), "Skylanders, Disney Infinity, LEGO Dimensions", Icons.Filled.DonutLarge, null, key = "portal", action = onOpenPortal))
         }
-        add(MenuAction(str("action.close"), MainActivityRuntime.currentGame.value?.title.orEmpty(), "■", Danger, key = "close") {
+        add(MenuAction(str("action.close"), MainActivityRuntime.currentGame.value?.title.orEmpty(), Icons.Filled.Stop, Danger, key = "close") {
             MainActivityRuntime.closeGame()
         })
     }
@@ -971,8 +1004,8 @@ private fun SessionPane(state: EmulationMenuUiState, viewModel: EmulationMenuVie
     val shownActions = order.mapNotNull { byKey[it] }
     androidx.compose.runtime.SideEffect { viewModel.sessionActions = shownActions.map { it.action } }
     if (SessionOrder.arranging) {
-        val labels = actions.associate { it.key to (it.glyph to it.title) } +
-            mapOf(CARD_SAVES to ("↥" to savesTitle), CARD_SCREEN to ("▣" to screenTitle))
+        val labels = actions.associate { it.key to (it.icon to it.title) } +
+            mapOf(CARD_SAVES to (Icons.Filled.Save to savesTitle), CARD_SCREEN to (Icons.Filled.Layers to screenTitle))
         SessionArrangeView(order, labels)
     } else {
         // Runs of actions stay one tight list; the cards sit between the runs, wherever the
@@ -1012,7 +1045,7 @@ private fun SessionPane(state: EmulationMenuUiState, viewModel: EmulationMenuVie
             }
         }
         // The controller's way in: holding a row is touch only.
-        CompactAction(str("menu.arrange.title"), "⇅", Modifier.fillMaxWidth()) {
+        CompactAction(str("menu.arrange.title"), Icons.Filled.SwapVert, Modifier.fillMaxWidth()) {
             SessionOrder.startArranging()
             com.armsx2.ui.settings.SettingsControllerNav.focusWhenRegistered(null, "pause.arrange.${order.first()}")
         }
@@ -1162,10 +1195,10 @@ private fun SaveSlotsCard(state: EmulationMenuUiState, viewModel: EmulationMenuV
         // auto-save/-load toggles), matching the old UI. The slot chips above stay
         // the quick-slot selector used by the on-screen / hotkey quick-save.
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CompactAction(str("savestate.title.save"), "↥", Modifier.weight(1f)) {
+            CompactAction(str("savestate.title.save"), Icons.Filled.FileUpload, Modifier.weight(1f)) {
                 com.armsx2.ui.WindowImpl.openInGameScreen(com.armsx2.ui.InGameScreen.SaveState)
             }
-            CompactAction(str("touch.stateAction.load"), "↧", Modifier.weight(1f)) {
+            CompactAction(str("touch.stateAction.load"), Icons.Filled.FileDownload, Modifier.weight(1f)) {
                 com.armsx2.ui.WindowImpl.openInGameScreen(com.armsx2.ui.InGameScreen.LoadState)
             }
         }
@@ -1223,7 +1256,7 @@ private fun GraphicsBackendRows(settings: com.armsx2.config.Settings, viewModel:
     // renderer levers, not just in full settings — it is the kind of thing you toggle while
     // looking at the framerate.
     // Removed: PS2 GS dithering.
-    CompactAction(str("backend.applyRestart"), "↻", Modifier.fillMaxWidth(), MainActivityRuntime::restart)
+    CompactAction(str("backend.applyRestart"), Icons.Filled.RestartAlt, Modifier.fillMaxWidth(), MainActivityRuntime::restart)
 }
 
 @Composable
@@ -1565,7 +1598,7 @@ private fun PerformancePane(state: EmulationMenuUiState, viewModel: EmulationMen
         MenuButtonRow(
             title = str("capture.rsx"),
             description = if (armed) str("capture.rsx.armed") else str("capture.rsx.detail"),
-            glyph = if (armed) "\u25cf" else "\u2b1a",
+            icon = if (armed) Icons.Filled.RadioButtonChecked else Icons.Filled.RadioButtonUnchecked,
         ) {
             armed = true
             Rpcs3Bridge.captureFrame()
@@ -1581,7 +1614,7 @@ private fun PerformancePane(state: EmulationMenuUiState, viewModel: EmulationMen
                 2 -> str("capture.frameDump.unsupported")
                 else -> str("capture.frameDump.detail")
             },
-            glyph = if (dumpState == 1) "●" else "▦",
+            icon = if (dumpState == 1) Icons.Filled.FiberManualRecord else Icons.Filled.GridView,
         ) {
             dumpState = if (Rpcs3Bridge.dumpFrame(com.armsx2.DevTools.frameDumpMode)) 1 else 2
         }
@@ -1709,13 +1742,13 @@ private fun ControlsPane(state: EmulationMenuUiState, viewModel: EmulationMenuVi
     com.armsx2.ui.xmb.LocalXmbCollector.current?.let { c ->
         com.armsx2.ui.xmb.XmbCollected(c, com.armsx2.ui.xmb.xmbControllerMappingNode())
     } ?: run {
-        CompactAction(str("pad.controllerMapping"), "⌁", Modifier.fillMaxWidth(), viewModel::openControlsManager)
+        CompactAction(str("pad.controllerMapping"), Icons.Filled.SportsEsports, Modifier.fillMaxWidth(), viewModel::openControlsManager)
         Spacer(Modifier.height(6.dp))
         // Over this menu, so leaving it is back here. XMB mode has it inside Controller mapping.
-        CompactAction(str("pad.preview.title"), "◉", Modifier.fillMaxWidth(), com.armsx2.ui.controls.ControllerPreview::open)
+        CompactAction(str("pad.preview.title"), Icons.Filled.Preview, Modifier.fillMaxWidth(), com.armsx2.ui.controls.ControllerPreview::open)
     }
     Spacer(Modifier.height(6.dp))
-    CompactAction(str("pad.editTouchLayout"), "✥", Modifier.fillMaxWidth(), viewModel::editTouchControls)
+    CompactAction(str("pad.editTouchLayout"), Icons.Filled.OpenWith, Modifier.fillMaxWidth(), viewModel::editTouchControls)
     Spacer(Modifier.height(6.dp))
     HorizontalOptions(
         title = str("touch.directions.label"),
@@ -1730,14 +1763,14 @@ private fun ControlsPane(state: EmulationMenuUiState, viewModel: EmulationMenuVi
         com.armsx2.ui.xmb.XmbCollected(c, com.armsx2.ui.xmb.xmbTabFolder("ingame.skins", str("tab.skins"), "tex_thema") {
             com.armsx2.ui.settings.SkinsTab(com.armsx2.ui.InGameOverlay.settingsState)
         })
-    } ?: CompactAction(str("tab.skins"), "◈", Modifier.fillMaxWidth(), viewModel::openSkins)
+    } ?: CompactAction(str("tab.skins"), Icons.Filled.Palette, Modifier.fillMaxWidth(), viewModel::openSkins)
     Spacer(Modifier.height(6.dp))
     // Hotkeys, under Skins: All Settings' Hotkeys page, opened straight over the game.
     com.armsx2.ui.xmb.LocalXmbCollector.current?.let { c ->
         com.armsx2.ui.xmb.XmbCollected(c, com.armsx2.ui.xmb.xmbTabFolder("ingame.hotkeys", str("tab.hotkeys"), "tex_remote") {
             com.armsx2.ui.settings.HotkeysTab(com.armsx2.ui.InGameOverlay.settingsState)
         })
-    } ?: CompactAction(str("tab.hotkeys"), "⌘", Modifier.fillMaxWidth(), viewModel::openHotkeys)
+    } ?: CompactAction(str("tab.hotkeys"), Icons.Filled.Keyboard, Modifier.fillMaxWidth(), viewModel::openHotkeys)
     // Motion / gyroscope controls in-game (mode, sensitivity, smoothing, invert). Global scope
     // to match the rumble toggle above; the per-game scope lives in All Settings › Controls.
     com.armsx2.ui.settings.GyroSection()
@@ -1753,14 +1786,12 @@ private fun OptionsPane(state: EmulationMenuUiState, viewModel: EmulationMenuVie
     // OSD, Skins, Audio, Hotkeys, Network, Recompiler, ...).
     // The in-game XMB has its own Settings column and Core Settings, and no screen to open over it.
     val xmb = com.armsx2.ui.xmb.LocalXmbCollector.current != null
-    if (!xmb) CompactAction(str("action.allSettings"), "⚙", Modifier.fillMaxWidth(), viewModel::openFullSettings)
+    if (!xmb) CompactAction(str("action.allSettings"), Icons.Filled.Settings, Modifier.fillMaxWidth(), viewModel::openFullSettings)
     Spacer(Modifier.height(6.dp))
     // ...and the whole core config beneath it, scoped to this game. The rows in this pane are
     // the handful of RPCS3 switches worth flipping mid-session; everything else lived behind
     // the library drawer, where it could only be set globally.
-    // Glyph is one already proven to render in the shipped font: "▩" (U+25A9) and "⏻" (U+23FB)
-    // come out as tofu boxes on device, while "▣" is used by the BIOS/onboarding screens.
-    if (!xmb) CompactAction(str("core.settings.title"), "▣", Modifier.fillMaxWidth(), viewModel::openCoreSettings)
+    if (!xmb) CompactAction(str("core.settings.title"), Icons.Filled.Extension, Modifier.fillMaxWidth(), viewModel::openCoreSettings)
     Spacer(Modifier.height(6.dp))
     if (!xmb) {
         VoiceChatSection(state, viewModel)
@@ -1774,9 +1805,6 @@ private fun OptionsPane(state: EmulationMenuUiState, viewModel: EmulationMenuVie
     // Texture packs belong here too: the pack folder has to match the RUNNING game's serial,
     // so the screen only tells you anything useful with a game loaded — and buried in
     // All Settings -> Renderer it was effectively unreachable mid-session.
-    // Glyph must be one already proven to render in the shipped font — "▩" (U+25A9) and
-    // "⏻" (U+23FB) come out as tofu boxes on device. "▣" is used by the BIOS/onboarding
-    // screens, so it is known good.
     // Removed: the texture-pack manager replaces GS textures by hash, which is a
     // PCSX2 feature. RPCS3 has no texture-replacement system, so the screen had
     // nothing to manage. RetroArch shader chains are the equivalent here and
@@ -1861,7 +1889,7 @@ internal fun XmbVoiceChatPane() {
 @Composable
 private fun AchievementsPane(state: EmulationMenuUiState, viewModel: EmulationMenuViewModel) {
     // Gateway to the full RetroAchievements screen (unlock list + presentation options).
-    CompactAction(str("ra.viewAchievements"), "★", Modifier.fillMaxWidth(), viewModel::openAchievements)
+    CompactAction(str("ra.viewAchievements"), Icons.Filled.Star, Modifier.fillMaxWidth(), viewModel::openAchievements)
     Spacer(Modifier.height(4.dp))
     SectionCard("RetroAchievements") {
         // Signed-in account: avatar + name + both point totals (hardcore / softcore).
@@ -1939,7 +1967,7 @@ private fun TrophiesPane(viewModel: EmulationMenuViewModel) {
 
     CompactAction(
         str("trophies.viewTrophies"),
-        "🏆",
+        Icons.Filled.EmojiEvents,
         Modifier.fillMaxWidth(),
         viewModel::openTrophies,
     )
@@ -2058,7 +2086,7 @@ private fun HardcoreBadge() {
 private data class MenuAction(
     val title: String,
     val detail: String,
-    val glyph: String,
+    val icon: ImageVector,
     val accent: Color?,
     // Stable across languages and orderings: the saved tab order and the pad's ids use it.
     val key: String = title,
@@ -2091,13 +2119,14 @@ private fun ActionGrid(actions: List<MenuAction>, selected: Int, onSelect: (Int)
                 ),
             ) {
                 Row(Modifier.padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        item.glyph,
-                        color = item.accent ?: MaterialTheme.colorScheme.primary,
-                        fontSize = 19.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.width(30.dp),
-                    )
+                    Box(Modifier.width(30.dp)) {
+                        Icon(
+                            item.icon,
+                            contentDescription = null,
+                            tint = item.accent ?: MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
                     Column(Modifier.weight(1f)) {
                         Text(item.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         if (item.detail.isNotBlank()) {
@@ -2209,7 +2238,7 @@ private fun DiscSection(viewModel: EmulationMenuViewModel, swap: Boolean) {
                 MenuButtonRow(
                     title = disc.substringAfterLast('/'),
                     description = if (current) str("disc.swap.inDrive") else str("disc.swap.discN").format(index + 1),
-                    glyph = if (current) "●" else "⏏",
+                    icon = if (current) Icons.Filled.CheckCircle else Icons.Filled.Eject,
                 ) {
                     if (!current) {
                         viewModel.resume()
@@ -2220,7 +2249,7 @@ private fun DiscSection(viewModel: EmulationMenuViewModel, swap: Boolean) {
             MenuButtonRow(
                 title = str("disc.swap.pickFile"),
                 description = str("disc.swap.pickFile.desc"),
-                glyph = "…",
+                icon = Icons.Filled.MoreHoriz,
             ) { MainActivityRuntime.promptDiscFile(swap) }
         }
     }
@@ -2230,7 +2259,7 @@ private fun DiscSection(viewModel: EmulationMenuViewModel, swap: Boolean) {
  *  or grab its handle), or with a controller pick one up with A, move it and put it down with A.
  *  B puts a picked-up row back, and otherwise closes the view, keeping the order. */
 @Composable
-private fun SessionArrangeView(order: List<String>, labels: Map<String, Pair<String, String>>) {
+private fun SessionArrangeView(order: List<String>, labels: Map<String, Pair<ImageVector, String>>) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(str("menu.arrange.title"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
         Text(
@@ -2239,24 +2268,24 @@ private fun SessionArrangeView(order: List<String>, labels: Map<String, Pair<Str
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CompactAction(str("common.done"), "✓", Modifier.weight(1f)) {
+            CompactAction(str("common.done"), Icons.Filled.Done, Modifier.weight(1f)) {
                 val first = order.firstOrNull()
                 SessionOrder.finishArranging()
                 if (first != null) com.armsx2.ui.settings.SettingsControllerNav.focusWhenRegistered(null, "pause.action.$first")
             }
-            CompactAction(str("menu.arrange.reset"), "↺", Modifier.weight(1f)) { SessionOrder.resetOrder() }
+            CompactAction(str("menu.arrange.reset"), Icons.Filled.RestartAlt, Modifier.weight(1f)) { SessionOrder.resetOrder() }
         }
         order.forEach { key ->
             androidx.compose.runtime.key(key) {
-                val (glyph, title) = labels[key] ?: ("•" to key)
-                ArrangeRow(key, glyph, title)
+                val (icon, title) = labels[key] ?: (Icons.Filled.FiberManualRecord to key)
+                ArrangeRow(key, icon, title)
             }
         }
     }
 }
 
 @Composable
-private fun ArrangeRow(key: String, glyph: String, title: String) {
+private fun ArrangeRow(key: String, icon: ImageVector, title: String) {
     val lifted = SessionOrder.lifted == key
     val id = "pause.arrange.$key"
     val selected = com.armsx2.ui.settings.SettingsControllerNav.isSelected(id)
@@ -2349,13 +2378,14 @@ private fun ArrangeRow(key: String, glyph: String, title: String) {
         shadowElevation = if (lifted) 10.dp else 0.dp,
     ) {
         Row(Modifier.padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                glyph,
-                color = MaterialTheme.colorScheme.primary,
-                fontSize = 19.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.width(30.dp),
-            )
+            Box(Modifier.width(30.dp)) {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
             Text(
                 title,
                 style = MaterialTheme.typography.titleSmall,
@@ -2366,7 +2396,7 @@ private fun ArrangeRow(key: String, glyph: String, title: String) {
             )
             // The handle: the row's drag above treats a touch on this end as a grab at once.
             Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                Text("≡", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Icon(Icons.Filled.DragHandle, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
             }
         }
     }
@@ -2601,7 +2631,7 @@ internal fun MenuSwitchRow(
 private fun MenuButtonRow(
     title: String,
     description: String,
-    glyph: String,
+    icon: ImageVector,
     onClick: () -> Unit,
 ) {
     com.armsx2.ui.xmb.LocalXmbCollector.current?.let { c ->
@@ -2634,7 +2664,7 @@ private fun MenuButtonRow(
                 )
             }
             Spacer(Modifier.width(10.dp))
-            Text(glyph, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -2692,7 +2722,7 @@ private fun MenuCycleRow(
 }
 
 @Composable
-internal fun CompactAction(title: String, glyph: String, modifier: Modifier, onClick: () -> Unit) {
+internal fun CompactAction(title: String, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
     com.armsx2.ui.xmb.LocalXmbCollector.current?.let { c ->
         com.armsx2.ui.xmb.XmbCollected(c, com.armsx2.ui.xmb.XmbNode.Action("p${androidx.compose.runtime.currentCompositeKeyHash}", title, c.icon) { onClick() })
         return
@@ -2709,7 +2739,7 @@ internal fun CompactAction(title: String, glyph: String, modifier: Modifier, onC
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(glyph, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
             Text(title, style = MaterialTheme.typography.labelLarge, maxLines = 2)
         }
     }
@@ -2749,7 +2779,7 @@ internal fun XmbPauseTab(tab: EmulationMenuTab) {
             DatabaseSection()
             com.armsx2.ui.settings.FixesTab(InGameOverlay.settingsState)
             // The same Apply & Restart the pause menu's Fixes tab ends with (issue #228).
-            CompactAction(str("backend.applyRestart"), "↻", Modifier.fillMaxWidth(), MainActivityRuntime::restart)
+            CompactAction(str("backend.applyRestart"), Icons.Filled.RestartAlt, Modifier.fillMaxWidth(), MainActivityRuntime::restart)
         }
         else -> Unit
     }

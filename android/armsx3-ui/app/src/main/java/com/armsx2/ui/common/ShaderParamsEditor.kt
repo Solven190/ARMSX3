@@ -47,6 +47,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Remove
 
 /** One line in the editor. Actions sit in the same list as the parameters so the cursor
  *  walks them with no special-casing — there's one nav model, not two. */
@@ -371,7 +374,7 @@ fun ShaderParamsEditorHost() {
                                     selected = index == selected,
                                     onSelect = { ShaderParamsEditor.selectIndex(index) },
                                     onAdjust = { dir ->
-                                        // Touch: select the row first so the − / + act on
+                                        // Touch: select the row first so the steppers act on
                                         // the row you actually tapped.
                                         ShaderParamsEditor.selectIndex(index)
                                         ShaderParamsEditor.adjust(dir)
@@ -527,13 +530,13 @@ private fun ParamRow(
         // Touch has no ←→. Without these the whole screen is read-only on a touchscreen,
         // which is how the first cut shipped.
         Spacer(Modifier.width(6.dp))
-        StepButton("−") { onAdjust(-1) }
-        StepButton("+") { onAdjust(1) }
+        StepButton(Icons.Filled.Remove) { onAdjust(-1) }
+        StepButton(Icons.Filled.Add) { onAdjust(1) }
     }
 }
 
 @Composable
-private fun StepButton(label: String, onClick: () -> Unit) {
+private fun StepButton(icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
     Box(
         Modifier
             .size(36.dp)
@@ -542,7 +545,7 @@ private fun StepButton(label: String, onClick: () -> Unit) {
             .clickable { onClick() },
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = MaterialTheme.colorScheme.primary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        androidx.compose.material3.Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
     }
 }
 

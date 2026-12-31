@@ -48,6 +48,14 @@ import com.armsx2.ui.common.RoundAction
 import com.armsx2.ui.common.SectionTitle
 import com.armsx2.ui.settings.ControllerAutoScroll
 import com.armsx2.ui.settings.controllerFocusable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.foundation.layout.size
 
 /** [game] narrows the list to that game's slots, for the library's long-press; null lists every game's. */
 @Composable
@@ -79,17 +87,17 @@ fun SaveManagerScreen(
         ) {
             ArmsTopBar(
                 title = str("savestate.title.loadManage"),
-                leading = { RoundAction("←", str("action.back"), onBack) },
+                leading = { RoundAction(Icons.AutoMirrored.Filled.ArrowBack, str("action.back"), onBack) },
                 actions = {
-                    RoundAction("⤓", str("savestate.import"), onClick = { importLauncher.launch(arrayOf("*/*")) })
+                    RoundAction(Icons.Filled.FileDownload, str("savestate.import"), onClick = { importLauncher.launch(arrayOf("*/*")) })
                     if (state.saves.isNotEmpty()) {
-                        RoundAction("▣", str("savestate.backup"), viewModel::backupAll)
+                        RoundAction(Icons.Filled.Backup, str("savestate.backup"), viewModel::backupAll)
                     }
                     // Deliberately NOT gated on the list being non-empty. The whole reason this
                     // exists is a folder full of files the manager cannot list, where the list
                     // reads as empty and every per-entry delete is therefore unreachable.
-                    RoundAction("\uD83D\uDDD1", str("savestate.wipe"), onClick = { confirmWipe = true })
-                    RoundAction("↻", str("games.card.refresh"), viewModel::refresh)
+                    RoundAction(Icons.Filled.Delete, str("savestate.wipe"), onClick = { confirmWipe = true })
+                    RoundAction(Icons.Filled.Refresh, str("games.card.refresh"), viewModel::refresh)
                 },
                 horizontalPadding = 0.dp,
             )
@@ -175,10 +183,11 @@ private fun SaveManagerEmptyState() {
                     modifier = Modifier.width(48.dp).height(48.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        text = "▣",
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    androidx.compose.material3.Icon(
+                        Icons.Filled.Save,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(24.dp),
                     )
                 }
             }

@@ -34,6 +34,12 @@ import com.armsx2.ui.common.ArmsLogo
 import com.armsx2.ui.common.ArmsTopBar
 import com.armsx2.ui.common.GlassPanel
 import com.armsx2.ui.common.RoundAction
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Copyright
 
 private const val RepositoryUrl = "https://github.com/ARMSX2/ARMSX3"
 private const val Rpcs3RepositoryUrl = "https://github.com/RPCS3/rpcs3"
@@ -52,7 +58,7 @@ fun AboutScreen(
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             ArmsTopBar(
                 title = str("about.title"),
-                leading = { RoundAction("←", str("action.back"), onBack) },
+                leading = { RoundAction(Icons.AutoMirrored.Filled.ArrowBack, str("action.back"), onBack) },
             )
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val compact = maxWidth < 760.dp
@@ -114,7 +120,7 @@ fun AboutScreen(
                             title = str("about.repository.title"),
                             repository = "ARMSX2/ARMSX3",
                             description = str("about.repository.description"),
-                            glyph = "⌘",
+                            icon = Icons.Filled.Code,
                             onOpen = { uriHandler.openUri(RepositoryUrl) },
                         )
                         ProjectCard(
@@ -131,7 +137,7 @@ fun AboutScreen(
                                 title = str("about.repository.title"),
                                 repository = "ARMSX2/ARMSX3",
                                 description = str("about.repository.description"),
-                                glyph = "⌘",
+                                icon = Icons.Filled.Code,
                                 modifier = Modifier.weight(1f),
                                 onOpen = { uriHandler.openUri(RepositoryUrl) },
                             )
@@ -152,9 +158,9 @@ fun AboutScreen(
                         title = str("about.licenses.title"),
                         repository = "GPL-2.0 · BSD · MIT · Apache-2.0",
                         description = str("about.licenses.description"),
-                        glyph = "©",
+                        icon = Icons.Filled.Copyright,
                         secondary = true,
-                        trailing = "›",
+                        trailing = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         onOpen = onOpenLicenses,
                     )
                     // The library music is CC0, so no attribution is legally required — the
@@ -183,10 +189,11 @@ private fun ProjectCard(
     title: String,
     repository: String,
     description: String,
-    glyph: String,
+    glyph: String = "",
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
     modifier: Modifier = Modifier,
     secondary: Boolean = false,
-    trailing: String = "↗",
+    trailing: androidx.compose.ui.graphics.vector.ImageVector = Icons.AutoMirrored.Filled.OpenInNew,
     onOpen: () -> Unit,
 ) {
     val accent = if (secondary) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary
@@ -207,7 +214,12 @@ private fun ProjectCard(
                 color = accent.copy(alpha = 0.14f),
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Text(glyph, color = accent, fontSize = if (glyph.length > 2) 13.sp else 22.sp, fontWeight = FontWeight.Bold)
+                    // Brand text (PS3) stays text; everything else is a Material icon.
+                    if (icon != null) {
+                        androidx.compose.material3.Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(24.dp))
+                    } else {
+                        Text(glyph, color = accent, fontSize = if (glyph.length > 2) 13.sp else 22.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
             Spacer(Modifier.size(12.dp))
@@ -226,7 +238,7 @@ private fun ProjectCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Text(trailing, color = accent, fontSize = 22.sp)
+            androidx.compose.material3.Icon(trailing, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
         }
     }
 }

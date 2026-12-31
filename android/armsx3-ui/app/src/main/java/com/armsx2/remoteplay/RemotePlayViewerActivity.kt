@@ -83,6 +83,8 @@ import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.roundToInt
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 
 private const val TAG = "RemotePlay"
 
@@ -265,10 +267,8 @@ class RemotePlayViewerActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         preferSixtyHz()
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            hide(WindowInsetsCompat.Type.systemBars())
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
+        // System bars stay visible until play starts; the setContent effect below hides
+        // them only while playing (and shows them again if play stops).
 
         val offer = intent.getStringExtra(EXTRA_OFFER)?.let { runCatching { JSONObject(it) }.getOrNull() }
         val lobby = intent.getStringExtra(EXTRA_LOBBY)?.let(RemotePlayLobby::normalize)
@@ -332,6 +332,18 @@ class RemotePlayViewerActivity : ComponentActivity() {
 
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
+                // Immersive only while actually playing: connecting/waiting keeps the
+                // status and navigation bars, as everywhere else in the app.
+                androidx.compose.runtime.SideEffect {
+                    WindowCompat.getInsetsController(window, window.decorView).apply {
+                        systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                        if (playing.value) {
+                            hide(WindowInsetsCompat.Type.systemBars())
+                        } else {
+                            show(WindowInsetsCompat.Type.systemBars())
+                        }
+                    }
+                }
                 // As the rest of the app: laid out the way the app's language reads.
                 com.armsx2.ui.theme.Armsx2LayoutDirection {
                     Box(
@@ -655,9 +667,7 @@ class RemotePlayViewerActivity : ComponentActivity() {
 
     @Composable
     private fun BoxScope.ExitButton() {
-        Text(
-            "✕  " + str("remoteplay.viewer.leave"),
-            color = Color.White,
+        Row(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(top = 10.dp)
@@ -665,7 +675,17 @@ class RemotePlayViewerActivity : ComponentActivity() {
                 .background(Color.Black.copy(alpha = 0.6f))
                 .clickable { askToLeave() }
                 .padding(horizontal = 18.dp, vertical = 9.dp),
-        )
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            androidx.compose.material3.Icon(
+                Icons.Filled.Close,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(str("remoteplay.viewer.leave"), color = Color.White)
+        }
     }
 
     @Composable

@@ -47,6 +47,9 @@ import com.armsx2.ui.common.RoundAction
 import com.armsx2.ui.common.SectionTitle
 import com.armsx2.ui.common.SettingSwitchRow
 import com.armsx2.ui.settings.controllerFocusable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.RestartAlt
 
 @Composable
 fun ControllerManagerScreen(onBack: () -> Unit, viewModel: ControllerManagerViewModel = viewModel()) {
@@ -68,8 +71,8 @@ fun ControllerManagerScreen(onBack: () -> Unit, viewModel: ControllerManagerView
             ArmsTopBar(
                 title = str("tab.controls"),
                 subtitle = str("pad.editing.description"),
-                leading = { RoundAction("←", str("action.back"), onBack) },
-                actions = { RoundAction("↺", str("action.reset"), viewModel::resetPlayer) },
+                leading = { RoundAction(Icons.AutoMirrored.Filled.ArrowBack, str("action.back"), onBack) },
+                actions = { RoundAction(Icons.Filled.RestartAlt, str("action.reset"), viewModel::resetPlayer) },
             )
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val compact = maxWidth < 840.dp

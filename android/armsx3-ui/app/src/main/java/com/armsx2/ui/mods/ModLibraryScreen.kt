@@ -36,6 +36,8 @@ import com.armsx2.ui.common.RoundAction
 import com.armsx2.ui.settings.controllerFocusable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 
 /**
  * The library, filtered to games that can actually take mods.
@@ -73,7 +75,7 @@ fun ModLibraryScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         ArmsTopBar(
             title = str("mods.library.title"),
-            leading = { RoundAction("←", str("action.back"), onBack) },
+            leading = { RoundAction(Icons.AutoMirrored.Filled.ArrowBack, str("action.back"), onBack) },
         )
 
         // A plain scrolling Column, NOT a LazyColumn, and that is not laziness about laziness.

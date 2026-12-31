@@ -57,6 +57,8 @@ import com.armsx2.ui.touch.skinPainter
 import com.armsx2.ui.xmb.rememberXmbFont
 import com.armsx2.ui.xmb.xmbText
 import java.util.Locale
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 
 /**
  * Controller Preview over whatever opened it (Settings > Controls, the Controls screen, the quick
@@ -101,7 +103,7 @@ private fun ControllerPreviewScreen(onBack: () -> Unit) {
             ArmsTopBar(
                 title = str("pad.preview.title"),
                 subtitle = str("pad.preview.holdB"),
-                leading = { RoundAction("←", str("action.back"), onBack) },
+                leading = { RoundAction(Icons.AutoMirrored.Filled.ArrowBack, str("action.back"), onBack) },
             )
             GlassPanel(Modifier.fillMaxWidth().padding(horizontal = 8.dp), contentPadding = 14.dp) {
                 PreviewBody(

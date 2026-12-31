@@ -25,8 +25,29 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.armsx2.ui.common.AlertDialog
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AutoFixHigh
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Handyman
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.Monitor
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SettingsBackupRestore
+import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.VideogameAsset
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -46,8 +67,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import com.armsx2.GameInfo
@@ -73,7 +94,7 @@ import com.armsx2.ui.settings.SegmentedRow
 import com.armsx2.ui.settings.SkinsTab
 import com.armsx2.ui.settings.LocalSettingsScrollState
 
-private data class SettingsSection(val category: SettingsCategory, val titleKey: String, val glyph: String)
+private data class SettingsSection(val category: SettingsCategory, val titleKey: String, val icon: ImageVector)
 
 /**
  * Lets L1/R1 flick between settings tabs, the way the old Refresh UI did.
@@ -218,7 +239,7 @@ fun SettingsScreen(
                     leading = {
                         // Registered in the settings nav so a controller reaches it (up from the chips).
                         Box(Modifier.controllerFocusable("settings.action.back", CircleShape, onConfirm = onBack)) {
-                            RoundAction("←", str("action.back"), onBack)
+                            RoundAction(Icons.AutoMirrored.Filled.ArrowBack, str("action.back"), onBack)
                         }
                     },
                     actions = {
@@ -228,13 +249,13 @@ fun SettingsScreen(
                         scopeGame?.let { g ->
                             Box(Modifier.controllerFocusable("settings.action.play", CircleShape, onConfirm = { playScoped(g) })) {
                                 RoundAction(
-                                    "▶", str("action.play"), { playScoped(g) },
-                                    glyphColor = androidx.compose.ui.graphics.Color(0xFF3DDC84),
+                                    Icons.Filled.PlayArrow, str("action.play"), { playScoped(g) },
+                                    iconTint = androidx.compose.ui.graphics.Color(0xFF3DDC84),
                                 )
                             }
                         }
                         Box(Modifier.controllerFocusable("settings.action.search", CircleShape, onConfirm = openSearch)) {
-                            RoundAction("⌕", str("action.search"), openSearch)
+                            RoundAction(Icons.Filled.Search, str("action.search"), openSearch)
                         }
                         // Only offer Reset where there is something to reset. Controls owns no
                         // Settings fields (its state lives in ControllerMappings) but IS
@@ -244,7 +265,7 @@ fun SettingsScreen(
                         if (categoryHasResettableSettings(displayedCategory) ||
                             displayedCategory == SettingsCategory.Controls) {
                             Box(Modifier.controllerFocusable("settings.action.reset", CircleShape, onConfirm = { showReset = true })) {
-                                RoundAction("↺", str("action.reset"), { showReset = true })
+                                RoundAction(Icons.Filled.SettingsBackupRestore, str("action.reset"), { showReset = true })
                             }
                         }
                     },
@@ -336,7 +357,7 @@ private fun BoxScope.SettingsScrollTopButton(scroll: ScrollState) {
     if (show) {
         Box(Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 22.dp)) {
             RoundAction(
-                glyph = "↑",
+                icon = Icons.Filled.KeyboardArrowUp,
                 description = str("action.scrollTop"),
                 onClick = { scope.launch { scroll.animateScrollTo(0) } },
                 buttonSize = 52.dp,
@@ -418,13 +439,12 @@ private fun SettingsCategoryBar(
                         onClick = { onSelect(section.category) },
                         label = { Text(str(section.titleKey), maxLines = 1, style = MaterialTheme.typography.labelLarge) },
                         leadingIcon = {
-                            Box(Modifier.size(17.dp), contentAlignment = Alignment.Center) {
-                                Text(
-                                    section.glyph,
-                                    fontSize = 13.sp,
-                                    color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
+                            Icon(
+                                section.icon,
+                                contentDescription = null,
+                                modifier = Modifier.size(17.dp),
+                                tint = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         },
                         shape = RoundedCornerShape(11.dp),
                         colors = FilterChipDefaults.filterChipColors(
@@ -444,22 +464,22 @@ private fun SettingsCategoryBar(
 }
 
 private fun settingsSections() = listOf(
-    SettingsSection(SettingsCategory.General, "tab.app", "⌂"),
-    SettingsSection(SettingsCategory.Info, "tab.info", "ⓘ"),
-    SettingsSection(SettingsCategory.Arcade, "tab.arcade", "\u25C9"),
-    SettingsSection(SettingsCategory.Performance, "tab.performance", "↯"),
-    SettingsSection(SettingsCategory.Graphics, "tab.renderer", "◫"),
-    SettingsSection(SettingsCategory.Audio, "tab.audio", "♫"),
-    SettingsSection(SettingsCategory.Controls, "tab.controls", "⌁"),
-    SettingsSection(SettingsCategory.Hotkeys, "tab.hotkeys", "⌘"),
+    SettingsSection(SettingsCategory.General, "tab.app", Icons.Filled.Home),
+    SettingsSection(SettingsCategory.Info, "tab.info", Icons.Filled.Info),
+    SettingsSection(SettingsCategory.Arcade, "tab.arcade", Icons.Filled.VideogameAsset),
+    SettingsSection(SettingsCategory.Performance, "tab.performance", Icons.Filled.Bolt),
+    SettingsSection(SettingsCategory.Graphics, "tab.renderer", Icons.Filled.Monitor),
+    SettingsSection(SettingsCategory.Audio, "tab.audio", Icons.Filled.MusicNote),
+    SettingsSection(SettingsCategory.Controls, "tab.controls", Icons.Filled.SportsEsports),
+    SettingsSection(SettingsCategory.Hotkeys, "tab.hotkeys", Icons.Filled.Keyboard),
     // Skins sits with the control-related tabs rather than after On-Screen: it is controller
     // artwork, so people look for it next to Controls and Shortcuts. Requested by Isshin.
-    SettingsSection(SettingsCategory.Skins, "tab.skins", "◈"),
-    SettingsSection(SettingsCategory.Network, "tab.network", "◎"),
-    SettingsSection(SettingsCategory.OnScreen, "tab.overlay", "⊕"),
-    SettingsSection(SettingsCategory.Advanced, "tab.fixes", "⌘"),
-    SettingsSection(SettingsCategory.Patches, "tab.patches", "\u2726"),
-    SettingsSection(SettingsCategory.Mods, "tab.mods", "\u25A3"),
+    SettingsSection(SettingsCategory.Skins, "tab.skins", Icons.Filled.Palette),
+    SettingsSection(SettingsCategory.Network, "tab.network", Icons.Filled.Language),
+    SettingsSection(SettingsCategory.OnScreen, "tab.overlay", Icons.Filled.Layers),
+    SettingsSection(SettingsCategory.Advanced, "tab.fixes", Icons.Filled.Tune),
+    SettingsSection(SettingsCategory.Patches, "tab.patches", Icons.Filled.AutoFixHigh),
+    SettingsSection(SettingsCategory.Mods, "tab.mods", Icons.Filled.Handyman),
 )
 
 @Composable

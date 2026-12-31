@@ -55,7 +55,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.armsx2.i18n.str
 import com.armsx2.ui.common.ArmsBackdrop
@@ -63,6 +62,13 @@ import com.armsx2.ui.common.ArmsLogo
 import com.armsx2.ui.common.StatusChip
 import com.armsx2.ui.common.padFocusRing
 import com.armsx2.ui.theme.Success
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Album
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.SdCard
 
 private val setupStepKeys = listOf(
     "setup.page.welcome.title",
@@ -454,7 +460,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.StorageChoices(
     ChoiceCard(
         title = str("setup.storageChooser.internalShort"),
         detail = str("setup.systemDir.appPrivateSubtitle"),
-        glyph = "▣",
+        icon = Icons.Filled.PhoneAndroid,
         selected = state.systemLocation == StorageLocation.Internal,
         onClick = { onSelect(StorageLocation.Internal) },
         modifier = Modifier.fillMaxWidth(),
@@ -462,7 +468,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.StorageChoices(
     ChoiceCard(
         title = str("setup.systemDir.sdCard"),
         detail = str("setup.step.appData.description.play"),
-        glyph = "▤",
+        icon = Icons.Filled.SdCard,
         selected = state.systemLocation == StorageLocation.SdCard,
         onClick = { onSelect(StorageLocation.SdCard) },
         modifier = Modifier.fillMaxWidth(),
@@ -472,7 +478,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.StorageChoices(
         ChoiceCard(
             title = str("setup.storageChooser.customShort"),
             detail = str("setup.storageChooser.customSubtitle"),
-            glyph = "▦",
+            icon = Icons.Filled.FolderOpen,
             selected = state.systemLocation == StorageLocation.Custom,
             onClick = onCustom,
             modifier = Modifier.fillMaxWidth(),
@@ -489,7 +495,7 @@ private fun androidx.compose.foundation.layout.RowScope.StorageChoices(
     ChoiceCard(
         title = str("setup.storageChooser.internalShort"),
         detail = str("setup.systemDir.appPrivateSubtitle"),
-        glyph = "▣",
+        icon = Icons.Filled.PhoneAndroid,
         selected = state.systemLocation == StorageLocation.Internal,
         onClick = { onSelect(StorageLocation.Internal) },
         modifier = Modifier.weight(1f),
@@ -497,7 +503,7 @@ private fun androidx.compose.foundation.layout.RowScope.StorageChoices(
     ChoiceCard(
         title = str("setup.systemDir.sdCard"),
         detail = str("setup.step.appData.description.play"),
-        glyph = "▤",
+        icon = Icons.Filled.SdCard,
         selected = state.systemLocation == StorageLocation.SdCard,
         onClick = { onSelect(StorageLocation.SdCard) },
         modifier = Modifier.weight(1f),
@@ -506,7 +512,7 @@ private fun androidx.compose.foundation.layout.RowScope.StorageChoices(
         ChoiceCard(
             title = str("setup.storageChooser.customShort"),
             detail = str("setup.storageChooser.customSubtitle"),
-            glyph = "▦",
+            icon = Icons.Filled.FolderOpen,
             selected = state.systemLocation == StorageLocation.Custom,
             onClick = onCustom,
             modifier = Modifier.weight(1f),
@@ -572,7 +578,7 @@ private fun FirmwarePage(
                 ChoiceCard(
                     title = str("setup.bios.selectTitle"),
                     detail = str("setup.step.bios.description"),
-                    glyph = "\u25C9",
+                    icon = Icons.Filled.Album,
                     selected = false,
                     onClick = onPick,
                     modifier = Modifier.fillMaxWidth(),
@@ -645,7 +651,7 @@ private fun GamesPage(state: OnboardingUiState, onAdd: () -> Unit, onRemove: (St
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)),
                 ) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("▦", color = MaterialTheme.colorScheme.primary, fontSize = 20.sp)
+                        androidx.compose.material3.Icon(Icons.Filled.Folder, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(12.dp))
                         Text(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         TextButton(onClick = { onRemove(raw) }) { Text(str("setup.button.remove"), color = MaterialTheme.colorScheme.error) }
@@ -721,7 +727,7 @@ private fun SetupPage(title: String, description: String, content: @Composable (
 private fun ChoiceCard(
     title: String,
     detail: String,
-    glyph: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -744,7 +750,7 @@ private fun ChoiceCard(
                 color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface,
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Text(glyph, color = MaterialTheme.colorScheme.primary, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                    androidx.compose.material3.Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
                 }
             }
             Spacer(Modifier.width(14.dp))
@@ -755,7 +761,7 @@ private fun ChoiceCard(
             }
             if (selected) {
                 Spacer(Modifier.width(10.dp))
-                Text("✓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                androidx.compose.material3.Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
             }
         }
     }

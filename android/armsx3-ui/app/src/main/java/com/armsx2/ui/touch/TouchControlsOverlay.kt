@@ -90,6 +90,11 @@ import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.roundToInt
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Remove
 
 /** Root entry point. Place this in the same fillMaxSize() container as
  *  the AndroidView surface. Renders nothing when the VM isn't running
@@ -2488,9 +2493,9 @@ private fun EditToolbar(modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        // Grip row: drag the centre grip to MOVE the panel off the buttons, tap −/＋ to RESIZE it,
+        // Grip row: drag the centre grip to MOVE the panel off the buttons, tap the steppers to RESIZE it,
         // double-tap the grip to snap back to default. Pinch-on-grip also resizes, but the strip is
-        // thin so a two-finger pinch rarely lands on it -- the −/＋ buttons are the reliable path.
+        // thin so a two-finger pinch rarely lands on it -- the stepper buttons are the reliable path.
         // Pan is raw px (matches the outer Box offset); scale drives the panel's LocalDensity.
         Row(
             Modifier.fillMaxWidth(),
@@ -2499,10 +2504,10 @@ private fun EditToolbar(modifier: Modifier = Modifier) {
         ) {
             // First in the row on purpose: it must be in the same place whether the panel is
             // open or collapsed, or the way back is somewhere the user has to hunt for.
-            PanelSizeButton(if (TouchControls.editorPanelCollapsed.value) "▼" else "▲") {
+            PanelSizeButton(if (TouchControls.editorPanelCollapsed.value) Icons.Filled.ExpandMore else Icons.Filled.ExpandLess) {
                 TouchControls.editorPanelCollapsed.value = !TouchControls.editorPanelCollapsed.value
             }
-            PanelSizeButton("－") {
+            PanelSizeButton(Icons.Filled.Remove) {
                 val ls = OverlayDims.last?.let { it.widthPx > it.heightPx } ?: true
                 TouchControls.editorPanelScale(ls).floatValue =
                     (TouchControls.editorPanelScale(ls).floatValue - 0.1f).coerceIn(0.6f, 1.35f)
@@ -2541,7 +2546,7 @@ private fun EditToolbar(modifier: Modifier = Modifier) {
                         .background(Color(0x99FFFFFF)),
                 )
             }
-            PanelSizeButton("＋") {
+            PanelSizeButton(Icons.Filled.Add) {
                 val ls = OverlayDims.last?.let { it.widthPx > it.heightPx } ?: true
                 TouchControls.editorPanelScale(ls).floatValue =
                     (TouchControls.editorPanelScale(ls).floatValue + 0.1f).coerceIn(0.6f, 1.35f)
@@ -2839,9 +2844,9 @@ private fun ToolbarChip(label: String, enabled: Boolean = true, onClick: () -> U
     }
 }
 
-/** Compact −/＋ button that resizes the editor panel (steps editorPanelScale). */
+/** Compact icon button that resizes/collapses the editor panel (steps editorPanelScale). */
 @Composable
-private fun PanelSizeButton(label: String, onClick: () -> Unit) {
+private fun PanelSizeButton(icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
     Box(
         Modifier
             .clip(RoundedCornerShape(8.dp))
@@ -2850,7 +2855,7 @@ private fun PanelSizeButton(label: String, onClick: () -> Unit) {
             .padding(horizontal = 14.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        androidx.compose.material3.Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
     }
 }
 

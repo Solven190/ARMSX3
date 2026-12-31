@@ -17,8 +17,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -704,7 +708,16 @@ fun OverlayGetRows(get: com.armsx2.ui.common.OverlayGet) {
                 .padding(horizontal = 8.dp, vertical = 7.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
-            Text("\u2913  ${entry.name}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Filled.Download,
+                    contentDescription = null,
+                    modifier = Modifier.size(14.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(entry.name, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+            }
         }
     }
     action("renderer.overlayArt.import", str("renderer.overlayArt.import")) { get.importFiles() }

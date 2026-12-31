@@ -3,6 +3,9 @@ package com.armsx2.ui.settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,8 +32,8 @@ internal class GameSettingsTransferActions(val busy: Boolean, val export: () -> 
 internal fun GameSettingsTransferRows(backupBusy: Boolean) {
     val actions = rememberGameSettingsTransfer(null)
     val busy = backupBusy || actions.busy
-    BackupActionRow("📤", "app.gameSettings.export", "app.gameSettings.export.desc", "", busy) { if (!busy) actions.export() }
-    BackupActionRow("🎮", "app.gameSettings.import", "app.gameSettings.import.desc", "", busy) { if (!busy) actions.import() }
+    BackupActionRow(Icons.Filled.FileUpload, "app.gameSettings.export", "app.gameSettings.export.desc", "", busy) { if (!busy) actions.export() }
+    BackupActionRow(Icons.Filled.FileDownload, "app.gameSettings.import", "app.gameSettings.import.desc", "", busy) { if (!busy) actions.import() }
 }
 
 /** The export and the import, of every game or of [only]. An import says what it would store, and

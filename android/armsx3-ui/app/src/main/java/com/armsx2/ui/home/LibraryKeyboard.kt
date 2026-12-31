@@ -272,23 +272,30 @@ object LibraryKeyboard {
                     overflow = TextOverflow.StartEllipsis,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
                 )
-                rows.forEachIndexed { r, keys ->
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    ) {
-                        keys.forEachIndexed { c, key ->
-                            KeyCap(
-                                label = glyphOf(key),
-                                selected = (row.intValue == r && col.intValue == c) ||
-                                    (key == SHIFT && shifted.value),
-                                weight = weightOf(key),
-                                onClick = {
-                                    row.intValue = r
-                                    col.intValue = c
-                                    pressKey(key)
-                                },
-                            )
+                // A key grid is never mirrored: in an RTL language the rows would otherwise
+                // reverse (QWERTY reading right-to-left). The typed-text line above stays in
+                // the app's direction, as the XMB panel already does for its whole grid.
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
+                ) {
+                    rows.forEachIndexed { r, keys ->
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            keys.forEachIndexed { c, key ->
+                                KeyCap(
+                                    label = glyphOf(key),
+                                    selected = (row.intValue == r && col.intValue == c) ||
+                                        (key == SHIFT && shifted.value),
+                                    weight = weightOf(key),
+                                    onClick = {
+                                        row.intValue = r
+                                        col.intValue = c
+                                        pressKey(key)
+                                    },
+                                )
+                            }
                         }
                     }
                 }

@@ -59,6 +59,47 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.automirrored.filled.ViewList
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Album
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Image as ImageIcon
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.Label
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SortByAlpha
+import androidx.compose.material.icons.filled.TextFields
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.ViewModule
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.VpnKey
+import androidx.compose.material.icons.filled.Wallpaper
+import androidx.compose.material3.Icon
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -89,6 +130,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -107,7 +149,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalDensity
@@ -465,7 +506,7 @@ fun HomeScreen(
                     },
                     leading = {
                         RoundAction(
-                            "☰",
+                            Icons.Filled.Menu,
                             str("games.overflow.openNavigation"),
                             onOpenMenu,
                             selected = tb && tbi == 0,
@@ -476,20 +517,14 @@ fun HomeScreen(
                         )
                     },
                     actions = {
-                        // Clock + battery, ahead of the buttons so it reads as status rather than
-                        // as another control. Deliberately NOT controllerFocusable — it isn't
-                        // interactive, and registering it would put a dead stop in the pad's path
-                        // through the toolbar.
-                        com.armsx2.ui.common.LibraryStatusCluster(
-                            // align(): the title block makes the bar taller than this two-line
-                            // cluster, so without it the pair sits high relative to the buttons.
-                            Modifier.align(Alignment.CenterVertically).padding(end = 6.dp),
-                            // Portrait: single compact row so the narrow bar doesn't cram it.
-                            compact = LocalConfiguration.current.orientation ==
-                                android.content.res.Configuration.ORIENTATION_PORTRAIT,
-                        )
+                        // Clock only, ahead of the buttons so it reads as status rather than
+                        // as another control; the system status bar now shows the battery.
+                        // Deliberately NOT controllerFocusable — it isn't interactive, and
+                        // registering it would put a dead stop in the pad's path through the
+                        // toolbar.
+                        com.armsx2.ui.common.ClockIndicator(Modifier.align(Alignment.CenterVertically).padding(end = 6.dp))
                         RoundAction(
-                            "↻",
+                            Icons.Filled.Refresh,
                             str("games.card.refresh"),
                             viewModel::refresh,
                             selected = tb && tbi == 1,
@@ -497,9 +532,9 @@ fun HomeScreen(
                         )
                         RoundAction(
                             when (state.layout) {
-                                LibraryLayout.Grid -> "☷"
-                                LibraryLayout.List -> "▦"
-                                LibraryLayout.Shelf -> "▤"
+                                LibraryLayout.Grid -> Icons.Filled.GridView
+                                LibraryLayout.List -> Icons.AutoMirrored.Filled.ViewList
+                                LibraryLayout.Shelf -> Icons.Filled.ViewModule
                             },
                             str("games.toolbar.rows"),
                             viewModel::toggleLayout,
@@ -508,7 +543,7 @@ fun HomeScreen(
                         )
                         Box {
                             RoundAction(
-                                "⋮",
+                                Icons.Filled.MoreVert,
                                 str("games.toolbar.more"),
                                 { overflowMenu = true },
                                 selected = overflowMenu || tb && tbi == 3,
@@ -1041,7 +1076,7 @@ fun HomeScreen(
                         runCatching { playFocus.requestFocus() }
                     }
                 }
-                GameMenuAction("▶", str("action.play"), Modifier.focusRequester(playFocus)) {
+                GameMenuAction(Icons.Filled.PlayArrow, str("action.play"), Modifier.focusRequester(playFocus)) {
                     menuGame = null
                     viewModel.launch(game)
                 }
@@ -1055,17 +1090,17 @@ fun HomeScreen(
                     }
                 }
                 if (hasStates && !game.extension.equals("pkg", ignoreCase = true)) {
-                    GameMenuAction("💾", str("games.loadState")) {
+                    GameMenuAction(Icons.Filled.Save, str("games.loadState")) {
                         menuGame = null
                         com.armsx2.navigation.UiNavigator.navigate(com.armsx2.navigation.AppRoute.SaveManager(game))
                     }
                 }
-                GameMenuAction("⚙", str("action.settings")) {
+                GameMenuAction(Icons.Filled.Settings, str("action.settings")) {
                     menuGame = null
                     onOpenGameSettings(game)
                 }
                 if (com.armsx2.GameArt.allowed(game.serial)) {
-                    GameMenuAction("🖼", str("games.art")) {
+                    GameMenuAction(Icons.Filled.ImageIcon, str("games.art")) {
                         artGame = game
                         menuGame = null
                     }
@@ -1076,7 +1111,7 @@ fun HomeScreen(
                 // Only for a game with a serial: categories are keyed on it, so a disc we could
                 // not identify has nothing stable to file under.
                 if (!game.settingsKey.isNullOrBlank()) {
-                    GameMenuAction("🏷", str("games.categories")) {
+                    GameMenuAction(Icons.Filled.Label, str("games.categories")) {
                         categoriesGame = game
                         menuGame = null
                     }
@@ -1090,7 +1125,7 @@ fun HomeScreen(
                 // here would offer two buttons that cannot do what their names imply. The settings
                 // screen keeps its separate PPU/SPU rows, where SPU alone can still be cleared.
                 val cacheStopFirst = str("perf.clearCache.stopFirst")
-                GameMenuAction("\uD83E\uDDF9", str("games.clearCache")) {
+                GameMenuAction(Icons.Filled.CleaningServices, str("games.clearCache")) {
                     menuGame = null
                     // Refuse while anything is running, before asking: the live VM holds these
                     // files open and is still writing to them.
@@ -1101,7 +1136,7 @@ fun HomeScreen(
                     }
                 }
                 val addToHomeFailed = str("games.addToHome.unsupported")
-                GameMenuAction("📌", str("games.addToHome")) {
+                GameMenuAction(Icons.Filled.PushPin, str("games.addToHome")) {
                     menuGame = null
                     // pin() fetches the cover first, normally from the library's image cache.
                     backgroundScope.launch {
@@ -1112,7 +1147,7 @@ fun HomeScreen(
                 // Only offered when the game is actually in Recently Played — this drops
                 // just this one entry, unlike the library-wide "Show Recently Played" toggle.
                 if (state.recentGames.any { it.uri == game.uri }) {
-                    GameMenuAction("🕐", str("games.removeRecent")) {
+                    GameMenuAction(Icons.Filled.History, str("games.removeRecent")) {
                         viewModel.removeFromRecent(game)
                         menuGame = null
                     }
@@ -1120,13 +1155,13 @@ fun HomeScreen(
                 // Only for a game the core said it cannot decrypt. Offering it on every game
                 // would invite installing a licence against a title it does not belong to.
                 if (game.locked) {
-                    GameMenuAction("🔑", str("games.installLicence")) {
+                    GameMenuAction(Icons.Filled.VpnKey, str("games.installLicence")) {
                         licenceGame = game
                         menuGame = null
                     }
                 }
                 val hidden = com.armsx2.HiddenGames.isHidden(game)
-                GameMenuAction(if (hidden) "◍" else "🚫", str(if (hidden) "games.unhide" else "games.hide")) {
+                GameMenuAction(if (hidden) Icons.Filled.Visibility else Icons.Filled.VisibilityOff, str(if (hidden) "games.unhide" else "games.hide")) {
                     viewModel.setHidden(game, !hidden)
                     menuGame = null
                 }
@@ -1226,16 +1261,16 @@ fun HomeScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 8.dp),
                 )
-                GameMenuAction("🖼", str("games.art.cover")) { pick(com.armsx2.GameArt.Kind.COVER) }
-                GameMenuAction("🌄", str("games.art.background")) { pick(com.armsx2.GameArt.Kind.BACKGROUND) }
-                GameMenuAction("🎵", str("games.art.music")) { pick(com.armsx2.GameArt.Kind.MUSIC) }
+                GameMenuAction(Icons.Filled.ImageIcon, str("games.art.cover")) { pick(com.armsx2.GameArt.Kind.COVER) }
+                GameMenuAction(Icons.Filled.Wallpaper, str("games.art.background")) { pick(com.armsx2.GameArt.Kind.BACKGROUND) }
+                GameMenuAction(Icons.Filled.MusicNote, str("games.art.music")) { pick(com.armsx2.GameArt.Kind.MUSIC) }
                 for ((kind, label) in listOf(
                     com.armsx2.GameArt.Kind.COVER to str("games.art.cover.reset"),
                     com.armsx2.GameArt.Kind.BACKGROUND to str("games.art.background.reset"),
                     com.armsx2.GameArt.Kind.MUSIC to str("games.art.music.reset"),
                 )) {
                     if (com.armsx2.GameArt.has(serial, kind)) {
-                        GameMenuAction("↩", label) {
+                        GameMenuAction(Icons.AutoMirrored.Filled.Undo, label) {
                             backgroundScope.launch { withContext(Dispatchers.IO) { com.armsx2.GameArt.clear(serial, kind) } }
                         }
                     }
@@ -1516,7 +1551,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun GameMenuAction(glyph: String, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun GameMenuAction(icon: ImageVector, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     // A controller moves focus through these rows (Triangle opens the menu); the focused one
     // takes the accent outline, since the default focus tint is too faint to follow.
     var focused by remember { mutableStateOf(false) }
@@ -1533,7 +1568,12 @@ private fun GameMenuAction(glyph: String, label: String, modifier: Modifier = Mo
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text(glyph, color = MaterialTheme.colorScheme.primary, fontSize = 20.sp)
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(22.dp),
+            )
             Text(label, style = MaterialTheme.typography.titleMedium)
         }
     }
@@ -1818,30 +1858,30 @@ private fun LibraryOverflowMenu(
         // made the menu longer with every background added.
         OverflowHeader(str("games.background.section"))
         LibraryOverflowItem(
-            glyph = "▧",
+            icon = Icons.Filled.Wallpaper,
             label = str("games.background.change"),
             trailing = if (savedBackgrounds > 0) "$savedBackgrounds" else null,
             thumbnail = currentBackground?.picture,
         ) {
             closeThen(onChangeBackground)
         }
-        LibraryOverflowItem("▣", str("games.background.view")) {
+        LibraryOverflowItem(Icons.Filled.Fullscreen, str("games.background.view")) {
             closeThen(onViewBackground)
         }
         if (hasCustomBackground) {
-            LibraryOverflowItem("×", str("games.background.remove")) {
+            LibraryOverflowItem(Icons.Filled.Close, str("games.background.remove")) {
                 closeThen(onRemoveBackground)
             }
         }
         // Always shown: nothing else in the app says a .p3t can be picked here, and the answer
         // matters most before anyone has added one.
-        LibraryOverflowItem("ⓘ", str("games.background.themeInfo")) {
+        LibraryOverflowItem(Icons.Filled.Info, str("games.background.themeInfo")) {
             closeThen(onThemeInfo)
         }
         // The screensaver is this background full screen, so it lives with it. The delay opens a
         // dialog rather than a slider in here, for the same reason as the categories sheet below.
         LibraryOverflowItem(
-            glyph = "☾",
+            icon = Icons.Filled.DarkMode,
             label = str("app.screensaver"),
             trailing = if (LibraryScreensaver.enabled.value) str("common.on") else str("common.off"),
         ) {
@@ -1849,7 +1889,7 @@ private fun LibraryOverflowMenu(
         }
         if (LibraryScreensaver.enabled.value) {
             LibraryOverflowItem(
-                glyph = "⏱",
+                icon = Icons.Filled.Timer,
                 label = str("app.screensaver.delay"),
                 trailing = str("app.screensaver.minutes").format(LibraryScreensaver.minutes.value),
             ) {
@@ -1859,14 +1899,14 @@ private fun LibraryOverflowMenu(
         OverflowSeparator()
         OverflowHeader(str("games.section.library"))
         LibraryOverflowItem(
-            glyph = "A–Z",
+            icon = Icons.Filled.SortByAlpha,
             label = str("games.overflow.sortTitle"),
             selected = selectedSort == HomeSort.Title,
         ) {
             closeThen { onSort(HomeSort.Title) }
         }
         LibraryOverflowItem(
-            glyph = "⇅",
+            icon = Icons.AutoMirrored.Filled.Sort,
             label = str("games.overflow.sortRecent"),
             selected = selectedSort == HomeSort.RecentlyPlayed,
         ) {
@@ -1875,18 +1915,18 @@ private fun LibraryOverflowMenu(
         OverflowSeparator()
         // Disc or PSN. Three rows rather than one that cycles: a cycling row closes the menu on
         // every tap, so reaching the third option took two trips into it.
-        for ((source, glyph, key) in listOf(
-            Triple(null, "◎", "games.overflow.showAll"),
-            Triple(GameSource.Disc, "\uD83D\uDCBF", "games.overflow.showDisc"),
-            Triple(GameSource.Psn, "\u2B07", "games.overflow.showPsn"),
+        for ((source, icon, key) in listOf(
+            Triple(null, Icons.Filled.Apps, "games.overflow.showAll"),
+            Triple(GameSource.Disc, Icons.Filled.Album, "games.overflow.showDisc"),
+            Triple(GameSource.Psn, Icons.Filled.Download, "games.overflow.showPsn"),
         )) {
-            LibraryOverflowItem(glyph = glyph, label = str(key), selected = selectedSource == source) {
+            LibraryOverflowItem(icon = icon, label = str(key), selected = selectedSource == source) {
                 closeThen { onSource(source) }
             }
         }
         OverflowSeparator()
         LibraryOverflowItem(
-            glyph = "Aa",
+            icon = Icons.Filled.TextFields,
             label = str("games.overflow.customNames"),
             trailing = if (customNames) str("common.on") else str("common.off"),
         ) {
@@ -1896,7 +1936,7 @@ private fun LibraryOverflowMenu(
         run {
             val source = com.armsx2.CoverSource.custom.value
             LibraryOverflowItem(
-                glyph = "↓",
+                icon = Icons.Filled.CloudDownload,
                 label = str("covers.source"),
                 trailing = source.ifEmpty { str("covers.source.default") }.let { if (it.length > 20) it.take(19) + "…" else it },
             ) {
@@ -1904,14 +1944,14 @@ private fun LibraryOverflowMenu(
             }
         }
         LibraryOverflowItem(
-            glyph = "A/あ",
+            icon = Icons.Filled.Translate,
             label = str("games.overflow.englishTitles"),
             trailing = if (englishTitles) str("common.on") else str("common.off"),
         ) {
             closeThen(onToggleEnglishTitles)
         }
         LibraryOverflowItem(
-            glyph = "◍",
+            icon = Icons.Filled.VisibilityOff,
             label = str("games.overflow.showHidden"),
             trailing = if (showHidden) str("common.on") else str("common.off"),
         ) {
@@ -1920,7 +1960,7 @@ private fun LibraryOverflowMenu(
         OverflowSeparator()
         // Opens a sheet rather than nesting a submenu here: a DropdownMenu is its own focused
         // window and swallows pad keys, so a picker built inside one is unusable on a handheld.
-        LibraryOverflowItem("\uD83C\uDFF7", str("games.categories")) {
+        LibraryOverflowItem(Icons.Filled.Label, str("games.categories")) {
             closeThen(onOpenCategories)
         }
         OverflowSeparator()
@@ -1935,7 +1975,7 @@ private fun LibraryOverflowMenu(
         // onExitApp was still a parameter and its confirmation dialog was still wired up — only
         // the row that reached them had been removed. So this restores the item, not the feature.
         LibraryOverflowItem(
-            glyph = "⏻",
+            icon = null,
             label = str("games.toolbar.exit"),
             iconRes = com.armsx2.R.drawable.ic_power,
             iconTint = Color(0xFFE60012),
@@ -2002,7 +2042,12 @@ private fun BackgroundSheet(
             }
             item {
                 BackgroundTile(str("games.background.addShort"), selected = false, onClick = onAdd) {
-                    Text("+", fontSize = 34.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(
+                        Icons.Filled.Add,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(34.dp),
+                    )
                 }
             }
         }
@@ -2121,15 +2166,15 @@ private fun OverflowSeparator() {
 
 @Composable
 private fun LibraryOverflowItem(
-    glyph: String,
+    icon: ImageVector? = null,
     label: String,
     selected: Boolean = false,
     trailing: String? = null,
-    // A real drawable instead of a text glyph. Exit needs this: the power symbol (U+23FB) is not
-    // in the bundled font and rendered as a tofu box. Null keeps the glyph path for every other row.
+    // A real drawable instead of a Material icon. Exit needs this: its power drawable is
+    // tinted red, and it passes icon = null so only the drawable shows.
     iconRes: Int? = null,
     iconTint: Color? = null,
-    // A picture in place of the glyph: a saved background's.
+    // A picture in place of the icon: a saved background's.
     thumbnail: java.io.File? = null,
     onClick: () -> Unit,
 ) {
@@ -2165,12 +2210,12 @@ private fun LibraryOverflowItem(
                             tint = iconTint ?: MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(19.dp),
                         )
-                    } else {
-                        Text(
-                            text = glyph,
-                            fontSize = if (glyph.length > 2) 11.sp else 17.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                    } else if (icon != null) {
+                        Icon(
+                            icon,
+                            contentDescription = null,
+                            tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(20.dp),
                         )
                     }
                 }
@@ -2178,7 +2223,12 @@ private fun LibraryOverflowItem(
         },
         trailingIcon = {
             when {
-                selected -> Text("✓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                selected -> Icon(
+                    Icons.Filled.Check,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp),
+                )
                 trailing != null -> Text(trailing, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
             }
         },
@@ -2254,7 +2304,12 @@ private fun GameListCard(game: GameInfo, selected: Boolean, onClick: () -> Unit,
                 Spacer(Modifier.height(5.dp))
                 GameMetadata(game)
             }
-            Text("▶", color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(10.dp))
+            Icon(
+                Icons.Filled.PlayArrow,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(10.dp).size(20.dp),
+            )
         }
     }
 }
@@ -2281,9 +2336,9 @@ private fun RecentGameCard(game: GameInfo, selected: Boolean = false, onClick: (
 private fun GameMetadata(game: GameInfo) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         StatusChip(game.extension.ifBlank { game.platform.key.uppercase() })
-        if (game.locked) StatusChip(str("games.locked.chip"), Color(0xFFFFC857))
-        if (game.trial) StatusChip(str("games.trial.chip"), TrialColor)
-        if (game.licenceState() == GameInfo.Licence.Installed) StatusChip(str("games.licence.chip"), Color(0xFF6FCF97))
+        if (game.locked) StatusChip(str("games.locked.chip"), Color(0xFFFFC857), icon = Icons.Filled.Lock)
+        if (game.trial) StatusChip(str("games.trial.chip"), TrialColor, icon = Icons.Filled.Label)
+        if (game.licenceState() == GameInfo.Licence.Installed) StatusChip(str("games.licence.chip"), Color(0xFF6FCF97), icon = Icons.Filled.VpnKey)
         game.regionFlag?.let { Text(it, fontSize = 13.sp) }
         if (game.compatibility > 0) {
             Text("★".repeat(game.compatibility), color = Color(0xFFFFC857), fontSize = 9.sp, maxLines = 1)
@@ -2297,7 +2352,15 @@ private fun GameMetadata(game: GameInfo) {
             com.armsx2.PlayTime.formatPlayed(com.armsx2.PlayTime.playedSeconds(game.serial))
         }
         if (played.isNotEmpty()) {
-            Text("⏳ $played", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                Icon(
+                    Icons.Filled.Schedule,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(13.dp),
+                )
+                Text(played, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, maxLines = 1)
+            }
         }
         val ach = remember(game.serial, rev) { com.armsx2.PlayTime.achievements(game.serial) }
         ach?.let { p ->
@@ -2308,16 +2371,25 @@ private fun GameMetadata(game: GameInfo) {
             val leadHardcore = p.hardcore > 0
             val shown = if (leadHardcore) p.hardcore else p.softcore
             val mastered = if (leadHardcore) p.masteredHardcore else p.masteredSoftcore
-            Text(
-                "🏆 $shown/${p.total}",
-                color = when {
-                    mastered && leadHardcore -> Color(0xFFFFC857)  // gold: mastered in hardcore
-                    mastered -> Color(0xFFB9C2CC)                  // silver: completed in softcore
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                fontSize = 11.sp,
-                maxLines = 1,
-            )
+            val trophyColor = when {
+                mastered && leadHardcore -> Color(0xFFFFC857)  // gold: mastered in hardcore
+                mastered -> Color(0xFFB9C2CC)                  // silver: completed in softcore
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                Icon(
+                    Icons.Filled.EmojiEvents,
+                    contentDescription = null,
+                    tint = trophyColor,
+                    modifier = Modifier.size(13.dp),
+                )
+                Text(
+                    "$shown/${p.total}",
+                    color = trophyColor,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                )
+            }
             if (leadHardcore) {
                 Text(
                     "HC",
@@ -2497,10 +2569,11 @@ private fun PackageBadge(modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.primaryContainer,
         modifier = modifier,
     ) {
-        Text(
-            "📦",
-            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
-            fontSize = 11.sp,
+        Icon(
+            Icons.Filled.Inventory2,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp).size(14.dp),
         )
     }
 }
@@ -2509,10 +2582,11 @@ private fun PackageBadge(modifier: Modifier = Modifier) {
 @Composable
 private fun LicenceBadge(modifier: Modifier = Modifier) {
     Surface(shape = RoundedCornerShape(6.dp), color = Color(0xFF6FCF97), modifier = modifier) {
-        Text(
-            "\uD83D\uDD11",
-            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
-            fontSize = 11.sp,
+        Icon(
+            Icons.Filled.VpnKey,
+            contentDescription = null,
+            tint = Color(0xFF10281A),
+            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp).size(14.dp),
         )
     }
 }
@@ -2522,10 +2596,11 @@ private fun LicenceBadge(modifier: Modifier = Modifier) {
 @Composable
 private fun LockedBadge(modifier: Modifier = Modifier) {
     Surface(shape = RoundedCornerShape(6.dp), color = Color(0xFFFFC857), modifier = modifier) {
-        Text(
-            "🔒",
-            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
-            fontSize = 11.sp,
+        Icon(
+            Icons.Filled.Lock,
+            contentDescription = null,
+            tint = Color(0xFF2E2100),
+            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp).size(14.dp),
         )
     }
 }

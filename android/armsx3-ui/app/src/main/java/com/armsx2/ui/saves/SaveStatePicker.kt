@@ -60,6 +60,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.armsx3.NativeApp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.Delete
 
 /** Which flow the picker drives — Save writes a slot, Load restores one. */
 enum class SaveMode { Save, Load }
@@ -131,11 +135,11 @@ fun SaveStatePickerScreen(mode: SaveMode, onBack: () -> Unit) {
             ArmsTopBar(
                 title = if (mode == SaveMode.Save) str("savestate.title.save")
                 else str("savestate.title.loadManage"),
-                leading = { RoundAction("←", str("action.back"), onBack, controllerId = "save.back") },
+                leading = { RoundAction(Icons.AutoMirrored.Filled.ArrowBack, str("action.back"), onBack, controllerId = "save.back") },
                 actions = {
-                    RoundAction("⤓", str("savestate.import"), onClick = { importLauncher.launch(arrayOf("*/*")) }, controllerId = "save.import")
+                    RoundAction(Icons.Filled.FileDownload, str("savestate.import"), onClick = { importLauncher.launch(arrayOf("*/*")) }, controllerId = "save.import")
                     RoundAction(
-                        "🗑",
+                        Icons.Filled.Delete,
                         str("savestate.delete.mode"),
                         onClick = { deleteMode = !deleteMode; notice = null; failure = null },
                         selected = deleteMode,

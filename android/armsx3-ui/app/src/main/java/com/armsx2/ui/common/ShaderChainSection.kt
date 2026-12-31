@@ -15,6 +15,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -291,11 +295,11 @@ private fun ShaderParamPicker(
             }
             Spacer(Modifier.width(12.dp))
             // Opens a screen rather than expanding, so it points forward, not down.
-            Text(
-                "›",
-                color = MaterialTheme.colorScheme.primary,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.primary,
             )
         }
     }
@@ -485,11 +489,11 @@ private fun ShaderPresetPicker(preset: String, onPresetChange: (String) -> Unit)
                 )
             }
             Spacer(Modifier.width(12.dp))
-            Text(
-                if (expanded.value) "▾" else "▸",
-                color = MaterialTheme.colorScheme.primary,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
+            Icon(
+                if (expanded.value) Icons.Filled.ExpandMore else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.primary,
             )
         }
     }
@@ -587,7 +591,12 @@ private fun ShaderFolderRow(
                     modifier = Modifier.size(20.dp),
                 )
             } else {
-                Text("←", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
             }
             Spacer(Modifier.width(10.dp))
             Text(
@@ -610,7 +619,12 @@ private fun ShaderFolderRow(
             }
             if (isFolder) {
                 Spacer(Modifier.width(8.dp))
-                Text("›", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
             }
         }
     }

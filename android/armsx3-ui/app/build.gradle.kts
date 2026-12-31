@@ -304,8 +304,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.material3)
-    implementation(libs.composeIcons.fontAwesome)
-    implementation(libs.composeIcons.lineAwesome)
+    implementation(libs.androidx.material.icons.extended)
 
     implementation(libs.kotlin.reflect)
     implementation(libs.androidx.compose.ui.tooling.preview)

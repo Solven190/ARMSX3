@@ -10,7 +10,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -271,12 +275,14 @@ private fun InfoRow(label: String, value: String, clipboard: ClipboardManager) {
         )
         Text(value, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         if (value != "—") {
-            Text(
-                "⧉",
+            Icon(
+                Icons.Filled.ContentCopy,
+                contentDescription = null,
                 modifier = Modifier
                     .padding(start = 8.dp)
+                    .size(18.dp)
                     .clickable { clipboard.setText(AnnotatedString(value)) },
-                color = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.primary,
             )
         }
     }

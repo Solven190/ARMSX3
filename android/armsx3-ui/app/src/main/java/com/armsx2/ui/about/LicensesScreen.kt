@@ -40,6 +40,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 
 /**
  * About > Open-source licenses: every third-party component inside the APK, with its license.
@@ -66,7 +70,7 @@ fun LicensesScreen(onBack: () -> Unit) {
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
             ArmsTopBar(
                 title = str("about.licenses.title"),
-                leading = { RoundAction("←", str("action.back"), onBack) },
+                leading = { RoundAction(Icons.AutoMirrored.Filled.ArrowBack, str("action.back"), onBack) },
             )
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 8.dp),
@@ -123,11 +127,11 @@ private fun LicenseEntry(license: License, id: String, nested: Boolean) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Text(
-                if (expanded) "−" else "+",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(horizontal = 8.dp),
+            androidx.compose.material3.Icon(
+                if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(horizontal = 8.dp).size(24.dp),
             )
         }
         if (expanded) {

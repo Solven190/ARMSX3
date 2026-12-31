@@ -24,7 +24,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -33,13 +32,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Android
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -63,8 +64,6 @@ import com.armsx2.runtime.MainActivityRuntime.Companion.romsDirs
 import com.armsx2.ui.Colors
 import com.armsx2.ui.InGameOverlay
 import com.armsx2.ui.WindowImpl
-import compose.icons.LineAwesomeIcons
-import compose.icons.lineawesomeicons.Android
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -2840,15 +2839,9 @@ open class MainActivityRuntime : ComponentActivity() {
             androidx.compose.runtime.SideEffect {
                 window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(themedWindowBackground.toArgb()))
             }
-            // Keep the library/menu immersive (nav bar hidden, swipe-transient) just like
-            // in-game, so it doesn't sit on top of the toolbar. Bars stay visible only where
-            // reliable system UI is genuinely needed: the setup wizard, the touch-layout
-            // editor, and the unsupported-hardware error screens. (Previously `showLibrary`
-            // and plain STOPPED forced the bar on for the whole library.)
-            val showSystemBars = !setupComplete.value ||
-                setupEditorVisible.value ||
-                eState.value == EmuState.RENDER_UNSUPPORTED ||
-                eState.value == EmuState.EMULATOR_UNSUPPORTED
+            // System bars (status bar, navigation) stay visible everywhere except in a
+            // game session: the pause menu and in-game screens stay immersive.
+            val showSystemBars = eState.value != EmuState.RUNNING && eState.value != EmuState.PAUSED
             val themeMode = com.armsx2.ui.theme.ThemePreferences.mode.value
             val darkTheme = when {
                 themeMode.followsSystemDarkMode -> androidx.compose.foundation.isSystemInDarkTheme()
@@ -3238,8 +3231,8 @@ open class MainActivityRuntime : ComponentActivity() {
                             if (eState.value == EmuState.EMULATOR_UNSUPPORTED) {
                                 Box(Modifier.align(Alignment.Center)) {
                                     Column {
-                                        Image(LineAwesomeIcons.Android, "",
-                                            colorFilter = ColorFilter.tint(Colors.pasx2_blue),
+                                        Icon(Icons.Filled.Android, contentDescription = null,
+                                            tint = Colors.pasx2_blue,
                                             modifier = Modifier
                                                 .size(150.dp)
                                                 .align(Alignment.CenterHorizontally)

@@ -47,6 +47,12 @@ import com.armsx2.ui.common.RoundAction
 import com.armsx2.ui.common.SectionTitle
 import com.armsx2.ui.common.SettingSwitchRow
 import com.armsx2.ui.settings.controllerFocusable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Texture
+import androidx.compose.foundation.layout.size
 
 @Composable
 fun TextureManagerScreen(onBack: () -> Unit, viewModel: TextureManagerViewModel = viewModel()) {
@@ -59,10 +65,10 @@ fun TextureManagerScreen(onBack: () -> Unit, viewModel: TextureManagerViewModel 
             ArmsTopBar(
                 title = str("renderer.section.texturePacks"),
                 subtitle = state.activeSerial ?: str("games.info.perGameSettings.body"),
-                leading = { RoundAction("←", str("action.back"), onBack) },
+                leading = { RoundAction(Icons.AutoMirrored.Filled.ArrowBack, str("action.back"), onBack) },
                 actions = {
-                    RoundAction("＋", str("action.import"), { folderPicker.launch(null) })
-                    RoundAction("↻", str("games.card.refresh"), viewModel::refresh)
+                    RoundAction(Icons.Filled.Add, str("action.import"), { folderPicker.launch(null) })
+                    RoundAction(Icons.Filled.Refresh, str("games.card.refresh"), viewModel::refresh)
                 },
             )
             BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -230,7 +236,7 @@ private fun TexturePackRow(pack: TexturePackItem, onDelete: () -> Unit) {
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.48f)),
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("▧", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineSmall)
+            androidx.compose.material3.Icon(Icons.Filled.Texture, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 // Lead with the game name when the library can supply one — a list of bare

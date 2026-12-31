@@ -30,6 +30,8 @@ import com.armsx2.i18n.str
 import com.armsx2.ui.common.ArmsTopBar
 import com.armsx2.ui.common.RoundAction
 import com.armsx2.ui.settings.controllerFocusable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 
 internal const val CLUSTERTUNE_URL = "https://github.com/AurelioB/ClusterTune"
 
@@ -47,7 +49,7 @@ fun UnderclockingScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         ArmsTopBar(
             title = str("underclock.title"),
-            leading = { RoundAction("←", str("action.back"), onBack) },
+            leading = { RoundAction(Icons.AutoMirrored.Filled.ArrowBack, str("action.back"), onBack) },
         )
 
         Column(
