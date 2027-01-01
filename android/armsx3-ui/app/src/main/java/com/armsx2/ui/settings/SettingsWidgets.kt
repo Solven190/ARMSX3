@@ -34,10 +34,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
@@ -48,6 +51,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -1148,10 +1153,43 @@ private fun DiscreteSlider(
     )
 }
 
-/** Segmented chooser row — label on left, horizontal chip strip on right.
- *  Each option is a tappable chip; selected chip highlights in PS2 blue.
- *  Suitable for short option lists (3–6) — for longer lists prefer a
- *  dropdown widget (TODO when needed). */
+/** One horizontally scrolling row of Material filter chips. The selected
+ *  chip is scrolled into view when it starts off-screen or the controller
+ *  moves the selection past the edge; tapping a visible chip does not move
+ *  the strip. */
+@Composable
+private fun OptionChipRow(
+    options: List<String>,
+    selectedIndex: Int,
+    onPick: (Int) -> Unit,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+) {
+    val listState = rememberLazyListState()
+    LaunchedEffect(selectedIndex, options.size) {
+        if (selectedIndex in options.indices &&
+            listState.layoutInfo.visibleItemsInfo.none { it.index == selectedIndex }
+        ) {
+            listState.animateScrollToItem(selectedIndex)
+        }
+    }
+    LazyRow(
+        state = listState,
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = contentPadding,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        itemsIndexed(options) { idx, option ->
+            FilterChip(
+                selected = idx == selectedIndex,
+                onClick = { onPick(idx) },
+                label = { Text(option, maxLines = 1) },
+            )
+        }
+    }
+}
+
+/** Segmented chooser row: label and description over one horizontally
+ *  scrolling row of Material filter chips. */
 @Composable
 fun SegmentedRow(
     label: String,
@@ -1218,41 +1256,15 @@ fun SegmentedRow(
                 )
             }
             Spacer(Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                options.forEachIndexed { idx, option ->
-                    val on = idx == selectedIndex
-                    Box(
-                        Modifier
-                            .defaultMinSize(minHeight = 42.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (on) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
-                            .border(
-                                1.dp,
-                                if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.55f),
-                                RoundedCornerShape(12.dp),
-                            )
-                            .clickable { emit(idx) }
-                            .padding(horizontal = 13.dp, vertical = 8.dp),
-                    ) {
-                        Text(
-                            option,
-                            color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
-                }
-            }
+            OptionChipRow(options, selectedIndex, emit, contentPadding = PaddingValues(horizontal = 16.dp))
         }
     }
 }
 
-/** Multi-row variant for longer option lists. Keeps deinterlacing / hardware
- *  download choices readable inside the compact in-game overlay instead of
- *  letting a long chip strip run off-screen. */
+/** Choice row for longer option lists: one horizontally scrolling row of
+ *  Material filter chips, so a long list (resolution scales, aspect ratios)
+ *  takes one line of height instead of a grid pushing the page down.
+ *  [columns] is kept for call-site compatibility and no longer used. */
 @Composable
 fun SegmentedGridRow(
     label: String,
@@ -1312,45 +1324,7 @@ fun SegmentedGridRow(
                 )
             }
             Spacer(Modifier.height(10.dp))
-            val visibleColumns = columns.coerceIn(1, 3)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                options.chunked(visibleColumns).forEachIndexed { rowIndex, rowOptions ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        rowOptions.forEachIndexed { colIndex, option ->
-                            val idx = rowIndex * visibleColumns + colIndex
-                            val on = idx == selectedIndex
-                            Box(
-                                Modifier
-                                    .weight(1f)
-                                    .defaultMinSize(minHeight = 50.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(if (on) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
-                                    .border(
-                                        1.dp,
-                                        if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.55f),
-                                        RoundedCornerShape(12.dp),
-                                    )
-                                    .clickable { onChange(idx) }
-                                    .padding(horizontal = 7.dp, vertical = 8.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    option,
-                                    color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = 14.sp,
-                                    lineHeight = 17.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 2,
-                                    textAlign = TextAlign.Center,
-                                )
-                            }
-                        }
-                        repeat(visibleColumns - rowOptions.size) {
-                            Spacer(Modifier.weight(1f))
-                        }
-                    }
-                }
-            }
+            OptionChipRow(options, selectedIndex, onChange)
         }
     }
 }
@@ -1396,13 +1370,16 @@ private fun InfoHint(title: String, message: String) {
     Box(
         modifier = Modifier
             .padding(start = 8.dp)
-            .size(22.dp)
-            .clip(androidx.compose.foundation.shape.CircleShape)
-            .background(MaterialTheme.colorScheme.primaryContainer)
+            .size(24.dp)
             .clickable { open = true },
         contentAlignment = Alignment.Center,
     ) {
-        Text("i", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Icon(
+            Icons.Filled.Info,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(22.dp),
+        )
     }
     if (open) {
         androidx.compose.runtime.DisposableEffect(Unit) {
