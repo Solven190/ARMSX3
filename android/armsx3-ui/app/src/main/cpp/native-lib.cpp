@@ -202,6 +202,7 @@ struct CoreApi {
   bool (*patchSetEnabled)(std::string_view hash, std::string_view description,
                           std::string_view serial, std::string_view appVersion,
                           bool enabled);
+  int (*decryptBinary)(std::string_view inputPath, std::string_view outputPath);
 };
 
 struct CoreLibrary : CoreApi {
@@ -411,6 +412,9 @@ struct CoreLibrary : CoreApi {
     result.getDiscPlaylist = reinterpret_cast<decltype(getDiscPlaylist)>(dlsym(handle, "_armsx3_getDiscPlaylist"));
     result.gameContentId = reinterpret_cast<decltype(gameContentId)>(dlsym(handle, "_armsx3_gameContentId"));
     result.patchSetEnabled = reinterpret_cast<decltype(patchSetEnabled)>(dlsym(handle, "_armsx3_patchSetEnabled"));
+    // Optional like the rest here: an older core without it degrades to
+    // "unsupported" in the UI rather than failing to load.
+    result.decryptBinary = reinterpret_cast<decltype(decryptBinary)>(dlsym(handle, "_armsx3_decryptBinary"));
     // clang-format on
 
     return result;
@@ -1832,6 +1836,16 @@ Java_com_armsx3_core_ARMSX3_patchesWrite(JNIEnv *env, jobject, jstring jfile,
   }
 
   return coreLib.patchesWrite(unwrap(env, jfile), unwrap(env, jcontent));
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_com_armsx3_core_ARMSX3_decryptBinary(JNIEnv *env, jobject, jstring jinput,
+                                  jstring joutput) {
+  if (coreLib.decryptBinary == nullptr) {
+    return -1;
+  }
+
+  return coreLib.decryptBinary(unwrap(env, jinput), unwrap(env, joutput));
 }
 
 extern "C" JNIEXPORT jstring JNICALL

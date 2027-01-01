@@ -99,6 +99,7 @@ static std::shared_ptr<music_handler_base> armsx3_make_music_handler();
 #include "util/console.h"
 #include "util/fixed_typemap.hpp"
 #include "util/logs.hpp"
+#include "decrypt_binary.h"
 #include "saf_device.h"
 #include "util/serialization.hpp"
 #include "util/sysinfo.hpp"
@@ -6502,6 +6503,41 @@ extern "C" int _armsx3_patchesWrite(std::string_view file, std::string_view cont
 
   armsx3_android.success("patchesWrite: %s: %u patches", file, count);
   return static_cast<int>(count);
+}
+
+/**
+ * Decrypt one SELF file (an extracted EBOOT.BIN, say) to `outputPath`,
+ * RPCS3's Utilities > Decrypt PS3 Binaries for a single file. The core
+ * already decrypts the same file in memory at every boot; this writes
+ * that ELF out where the user asked.
+ *
+ * Returns a decrypt_binary result code: 0 decrypted, 1 not a SELF,
+ * 2 decrypt failed (corrupt, or licence-locked and needing its KLIC --
+ * decrypt_self reports both the same way), 3 output not writable,
+ * 4 input not readable. No output file is left behind on failure.
+ * Disc SELF needs no KLIC and no firmware; manual KLIC entry is not
+ * offered here, as in the first version of this on the desktop side
+ * the licence-locked case simply fails named.
+ */
+extern "C" int _armsx3_decryptBinary(std::string_view inputPath,
+                                     std::string_view outputPath) {
+  const int code = armsx3::decrypt_binary::run(
+      inputPath, outputPath,
+      [](std::string_view path) -> std::optional<std::vector<std::uint8_t>> {
+        fs::file elf = decrypt_self(fs::file(std::string(path)));
+        if (!elf) {
+          return std::nullopt;
+        }
+        elf.seek(0);
+        return elf.to_vector<std::uint8_t>();
+      });
+  if (code == armsx3::decrypt_binary::success) {
+    armsx3_android.success("decryptBinary: %s -> %s", inputPath, outputPath);
+  } else {
+    armsx3_android.error("decryptBinary: %s -> %s failed, code %d", inputPath,
+                         outputPath, code);
+  }
+  return code;
 }
 
 /**

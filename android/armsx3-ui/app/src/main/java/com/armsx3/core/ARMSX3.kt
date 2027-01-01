@@ -425,6 +425,12 @@ class ARMSX3 {
      *  Patch count, or -1 when the content does not parse or the write fails. */
     external fun patchesWrite(file: String, content: String): Int
     external fun patchesList(serial: String): String
+    /** Decrypt one SELF file (an extracted EBOOT.BIN) to [outputPath], like RPCS3's
+     *  Utilities > Decrypt PS3 Binaries. 0 decrypted, 1 not a SELF, 2 decrypt failed
+     *  (corrupt, or licence-locked and needing its KLIC), 3 output not writable,
+     *  4 input not readable, -1 this core predates the feature. No output file is
+     *  left behind on failure. */
+    external fun decryptBinary(inputPath: String, outputPath: String): Int
     external fun probeDiscInfo(isoPath: String, iconOut: String): String
     /** Swap the running game's disc. 0 swapped, 1 the game takes no swaps, 2 not a disc,
      *  3 the game never released its disc, 4 the core refused the new one. */
