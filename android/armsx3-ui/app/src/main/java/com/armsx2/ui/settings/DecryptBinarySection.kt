@@ -42,7 +42,7 @@ import kotlinx.coroutines.withContext
 
 /** Core result code to message key; null means decrypted. Keep in step
  *  with android/src/decrypt_binary.h. */
-internal object DecryptBinaryResult {
+object DecryptBinaryResult {
     fun messageKey(code: Int): String? = when (code) {
         0 -> null
         1 -> "decrypt.notSelf"

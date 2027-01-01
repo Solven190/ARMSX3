@@ -481,6 +481,22 @@ fun CoreSettingsScreen(onBack: () -> Unit, scope: SettingsScope, serial: String?
  *  Audio both have a Renderer), and with every row registered at once two rows sharing an id
  *  share one registry slot, so one of them could never be reached with a controller. */
 @Composable
+private fun NotDefaultLabel(modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+    ) {
+        Text(
+            str("settings.notDefault"),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+        )
+    }
+}
+
+@Composable
 private fun CoreSettingRow(
     setting: CoreSetting,
     remembered: String?,
