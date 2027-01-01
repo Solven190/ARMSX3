@@ -209,6 +209,7 @@ fun EmulationMenuScreen(viewModel: EmulationMenuViewModel = viewModel()) {
         }
     }
     LaunchedEffect(Unit) { shown = true }
+    com.armsx2.ui.settings.SettingsInfoHost()
     // A touch since the pad last moved: the menu reopens on the tab and that tab's scroll, not on the
     // control the pad left, which selecting again would scroll the page back to.
     val padActive = com.armsx2.ui.common.PadInput.active.value

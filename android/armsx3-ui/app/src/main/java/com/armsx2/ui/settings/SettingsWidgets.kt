@@ -51,7 +51,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -101,7 +100,6 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -446,14 +444,14 @@ internal object SettingsControllerNav {
         return true
     }
 
-    // A setting's full description, per row, for Square: the "i" beside it is touch only.
+    // A setting's full description, per row, for Square.
     private val infos = HashMap<String, Pair<String, String>>()
 
     fun setInfo(id: String, info: Pair<String, String>?) {
         if (info == null) infos.remove(id) else infos[id] = info
     }
 
-    /** Set by Square; the highlighted row's [InfoHint] opens its panel and clears it. */
+    /** Set by Square; [SettingsInfoHost] opens its panel and clears it. */
     val infoRequest = mutableStateOf<Pair<String, String>?>(null)
 
     /** Square on a highlighted setting with a description: open that description. */
@@ -785,11 +783,11 @@ fun ToggleRow(
                 onLeft = { if (value) emit(false) },
                 onRight = { if (!value) emit(true) },
             ),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            MaterialTheme.colorScheme.outline.copy(alpha = 0.46f),
+            MaterialTheme.colorScheme.outline.copy(alpha = 0.28f),
         ),
     ) {
         Row(
@@ -800,11 +798,7 @@ fun ToggleRow(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                if (notDefault) NotDefaultLabel()
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(label, color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, lineHeight = 23.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    if (description != null) InfoHint(label, description)
-                }
+                SettingTitle(label, notDefault)
                 if (description != null) {
                     Spacer(Modifier.height(3.dp))
                     Text(
@@ -812,8 +806,6 @@ fun ToggleRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 14.sp,
                         lineHeight = 19.sp,
-                        maxLines = 3,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -889,11 +881,11 @@ fun IntSliderRow(
                 onLeft = { onChangeSfx((value - 1).coerceAtLeast(min)) },
                 onRight = { onChangeSfx((value + 1).coerceAtMost(max)) },
             ),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            MaterialTheme.colorScheme.outline.copy(alpha = 0.46f),
+            MaterialTheme.colorScheme.outline.copy(alpha = 0.28f),
         ),
     ) {
         Column(
@@ -904,11 +896,7 @@ fun IntSliderRow(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
-                    if (notDefault) NotDefaultLabel()
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(label, color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, lineHeight = 23.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                        if (description != null) InfoHint(label, description)
-                    }
+                    SettingTitle(label, notDefault)
                     if (description != null) {
                         Spacer(Modifier.height(3.dp))
                         Text(
@@ -916,8 +904,6 @@ fun IntSliderRow(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 14.sp,
                             lineHeight = 19.sp,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -1212,9 +1198,9 @@ fun SegmentedRow(
         Modifier
             .fillMaxWidth()
             .padding(vertical = 5.dp)
-            .clip(RoundedCornerShape(22.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f))
-            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.46f), RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(18.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.28f), RoundedCornerShape(18.dp))
             .controllerFocusable(
                 controllerId = "segmented:$controllerKey",
                 info = description?.let { label to it },
@@ -1235,14 +1221,7 @@ fun SegmentedRow(
         contentAlignment = Alignment.CenterStart,
     ) {
         Column {
-            if (notDefault) NotDefaultLabel(Modifier.padding(horizontal = 16.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(label, color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, lineHeight = 23.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                if (description != null) InfoHint(label, description)
-            }
+            SettingTitle(label, notDefault, Modifier.padding(horizontal = 16.dp))
             if (description != null) {
                 Spacer(Modifier.height(3.dp))
                 Text(
@@ -1250,8 +1229,6 @@ fun SegmentedRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 14.sp,
                     lineHeight = 19.sp,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
             }
@@ -1284,9 +1261,9 @@ fun SegmentedGridRow(
         Modifier
             .fillMaxWidth()
             .padding(vertical = 5.dp)
-            .clip(RoundedCornerShape(22.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f))
-            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.46f), RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(18.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.28f), RoundedCornerShape(18.dp))
             .controllerFocusable(
                 controllerId = controllerId ?: "segmented-grid:$label",
                 info = description?.let { label to it },
@@ -1307,11 +1284,7 @@ fun SegmentedGridRow(
         contentAlignment = Alignment.CenterStart,
     ) {
         Column {
-            if (notDefault) NotDefaultLabel()
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(label, color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, lineHeight = 23.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                if (description != null) InfoHint(label, description)
-            }
+            SettingTitle(label, notDefault)
             if (description != null) {
                 Spacer(Modifier.height(3.dp))
                 Text(
@@ -1319,8 +1292,6 @@ fun SegmentedGridRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 14.sp,
                     lineHeight = 19.sp,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Spacer(Modifier.height(10.dp))
@@ -1338,134 +1309,79 @@ internal val StockSettings by lazy { com.armsx2.config.Settings() }
 internal fun com.armsx2.config.Settings.notDefault(pick: (com.armsx2.config.Settings) -> Any?): Boolean =
     pick(this) != pick(StockSettings)
 
-/** The red line above a row's title when its value is not the stock one. It exists so a setting
- *  changed long ago, or by someone else, cannot hide in plain sight: a tester went looking for why
- *  Killzone 3 crawled, and the PPU decoder on Interpreter looked like any other row. */
+/** A setting row's title line: the label, with a small pill beside it when
+ *  the value is not the stock one. The pill exists so a setting changed long
+ *  ago, or by someone else, cannot hide in plain sight: a tester went looking
+ *  for why Killzone 3 crawled, and the PPU decoder on Interpreter looked like
+ *  any other row. Beside the title it reads as a tag, not an alarm. */
 @Composable
-internal fun NotDefaultLabel(modifier: Modifier = Modifier) {
-    Text(
-        str("settings.notDefault"),
-        color = MaterialTheme.colorScheme.error,
-        fontSize = 12.sp,
-        lineHeight = 15.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = modifier.padding(bottom = 2.dp),
-    )
+private fun SettingTitle(label: String, notDefault: Boolean, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            label,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontSize = 17.sp,
+            lineHeight = 22.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        if (notDefault) {
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.error.copy(alpha = 0.14f),
+            ) {
+                Text(
+                    str("settings.notDefault"),
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = 11.sp,
+                    lineHeight = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                )
+            }
+        }
+    }
 }
 
 private fun Int.floorMod(modulus: Int): Int =
     if (modulus <= 0) 0 else ((this % modulus) + modulus) % modulus
 
+/** The one description panel for Square on a highlighted setting. Rows show
+ *  their description in full, so there is no per-row info button any more;
+ *  this host keeps the controller path working from any settings surface. */
 @Composable
-private fun InfoHint(title: String, message: String) {
-    var open by remember { mutableStateOf(false) }
-    // Square on this row (SettingsControllerNav.openInfo).
-    val request = SettingsControllerNav.infoRequest.value
-    LaunchedEffect(request) {
-        if (request != null && request.first == title && request.second == message) {
-            SettingsControllerNav.infoRequest.value = null
-            open = true
-        }
+fun SettingsInfoHost() {
+    val request = SettingsControllerNav.infoRequest.value ?: return
+    androidx.compose.runtime.DisposableEffect(request) {
+        com.armsx2.MenuSfx.play(com.armsx2.MenuSfx.Event.POPUP_OPEN)
+        onDispose { com.armsx2.MenuSfx.play(com.armsx2.MenuSfx.Event.POPUP_CLOSE) }
     }
-    Box(
-        modifier = Modifier
-            .padding(start = 8.dp)
-            .size(24.dp)
-            .clickable { open = true },
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            Icons.Filled.Info,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(22.dp),
-        )
-    }
-    if (open) {
-        androidx.compose.runtime.DisposableEffect(Unit) {
-            com.armsx2.MenuSfx.play(com.armsx2.MenuSfx.Event.POPUP_OPEN)
-            onDispose { com.armsx2.MenuSfx.play(com.armsx2.MenuSfx.Event.POPUP_CLOSE) }
-        }
-        AlertDialog(
-            onDismissRequest = { open = false },
-            title = { Text(title) },
-            // AlertDialog does NOT scroll its text slot: a description longer than the slot was
-            // simply CLIPPED mid-sentence with no way to reach the rest, which is most of the
-            // longer setting explanations (reported against Low Latency Mode, which cuts off at
-            // "...turning back off if the frame pacing"). Cap the height and scroll inside it.
-            text = {
-                Text(
-                    message,
-                    modifier = Modifier
-                        .heightIn(max = 340.dp)
-                        .verticalScroll(rememberScrollState()),
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { open = false }) { Text(str("action.close")) }
-            },
-        )
-    }
+    AlertDialog(
+        onDismissRequest = { SettingsControllerNav.infoRequest.value = null },
+        title = { Text(request.first) },
+        // AlertDialog does NOT scroll its text slot, so cap the height and
+        // scroll inside it or a long description is clipped mid-sentence.
+        text = {
+            Text(
+                request.second,
+                modifier = Modifier
+                    .heightIn(max = 340.dp)
+                    .verticalScroll(rememberScrollState()),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { SettingsControllerNav.infoRequest.value = null }) {
+                Text(str("action.close"))
+            }
+        },
+    )
 }
 
-/** A scroll indicator drawn down the right edge of a vertically-scrolled
- *  container, inside a DEDICATED right gutter so the rows never sit under it.
- *
- *  Layout (Approach C): the modifier reserves a fixed [gutter] column on the
- *  right via `.padding(end = gutter)` and draws the thumb INTO that gutter with
- *  a small [edgeInset] off the very edge, so:
- *    - sliders / rows are inset by [gutter] and can no longer be caught while
- *      you drag the scrollbar (the user's "too close" / "I still hit sliders"
- *      complaint), and
- *    - the bar reads as a proper, wider, grabbable indicator rather than a hair
- *      pinned to the pixel edge.
- *
- *  Modifier ORDER matters and is the whole trick:
- *    this.drawWithContent{…}.padding(end = gutter)
- *  drawWithContent is the OUTER node, so its `size.width` is the FULL width and
- *  it can paint the thumb in the gutter. padding is the INNER node, so it insets
- *  the scrollable content (the Column's rows) by [gutter], leaving that column
- *  empty for the bar. Because this whole modifier is applied AFTER
- *  `.verticalScroll(state)`, the gutter/inset belongs to the fixed viewport and
- *  does not scroll away.
- *
- *  Visible only when there IS content to scroll. The thumb's height reflects how
- *  much of the content fits on screen; its position reflects scroll progress.
- *  Non-interactive (indicator only) so it can never fight verticalScroll's own
- *  pointer handling — apply it right after `.verticalScroll(state)`. */
-fun Modifier.verticalScrollbar(
-    state: ScrollState,
-    width: Dp = 4.dp,
-    gutter: Dp = 6.dp,
-    edgeInset: Dp = 1.dp,
-    color: Color = Color(0x99718097),
-    minThumb: Dp = 28.dp,
-): Modifier = this
-    .drawWithContent {
-        drawContent()
-        val max = state.maxValue
-        if (max <= 0) return@drawWithContent // fits on screen -> no bar
-        val viewport = size.height
-        val content = viewport + max // total scrollable content height
-        val w = width.toPx()
-        val inset = edgeInset.toPx()
-        val thumb = (viewport * viewport / content).coerceAtLeast(minThumb.toPx())
-        val track = (viewport - thumb).coerceAtLeast(0f)
-        val y = (state.value.toFloat() / max) * track
-        // size.width is the FULL width here (drawWithContent is the outer node),
-        // so the bar sits in the reserved gutter, inset from the very edge.
-        drawRoundRect(
-            color = color,
-            topLeft = Offset(size.width - w - inset, y),
-            size = Size(w, thumb),
-            cornerRadius = CornerRadius(w / 2f, w / 2f),
-        )
-    }
-    // Reserve the gutter: this padding is the INNER node, so it insets the
-    // scrollable rows (not the bar) and keeps them out from under the indicator.
-    .padding(end = gutter)
-
-/** A row of choices, in the XMB: a setting whose choices open in the side panel. */
 @Composable
 private fun xmbChoice(
     c: com.armsx2.ui.xmb.XmbCollector,

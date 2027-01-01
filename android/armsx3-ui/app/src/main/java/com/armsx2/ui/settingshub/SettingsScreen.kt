@@ -300,7 +300,9 @@ fun SettingsScreen(
                     )
                     Spacer(Modifier.height(10.dp))
                     SettingsPanel(displayedCategory, viewModel, Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(16.dp))
+                    // Clearance for the floating scroll-to-top button, so it
+                    // never sits on the last card.
+                    Spacer(Modifier.height(88.dp))
                 }
             }
         }
@@ -308,6 +310,7 @@ fun SettingsScreen(
         // content once you're well down the page and taps smooth-scroll home. Touch affordance;
         // controller users already get the chip-row snap-to-top + D-pad scrolling.
         SettingsScrollTopButton(screenScroll)
+        com.armsx2.ui.settings.SettingsInfoHost()
         // Controller-native search overlay (own keyboard + result nav); inside ArmsBackdrop's
         // BoxScope so its keyboard can dock to the bottom edge over everything.
         SettingsSearchOverlay(this, scopeGame != null)
