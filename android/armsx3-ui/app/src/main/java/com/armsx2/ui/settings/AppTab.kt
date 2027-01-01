@@ -290,6 +290,7 @@ fun AppTab() {
         ConfigDatabaseRow()
         GameFoldersRow()
         FrontendExportRow()
+        DecryptBinarySection()
         // Issue #188: lets a library manager check what is installed (InstalledTitlesProvider).
         ToggleRow(
             label = str("app.shareInstalled"),
